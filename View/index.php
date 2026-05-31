@@ -12,7 +12,6 @@
 
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/templatemo.css">
-    <link rel="stylesheet" href="assets/css/custom.css">
 
 
 
@@ -77,7 +76,7 @@ https://templatemo.com/tm-559-zay-shop
                 <div class="flex-fill">
                     <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto">
                         <li class="nav-item">
-                            <a class="nav-link" href="index.php">Inicio</a>
+                            <a class="nav-link" href="index.php"></a>
                         </li>
                         <!-- <li class="nav-item">
                             <a class="nav-link" href="about.php">About</a>
@@ -115,7 +114,7 @@ https://templatemo.com/tm-559-zay-shop
                             class="position-absolute top-0 left-100 translate-middle badge rounded-pill bg-light text-dark">+99</span>
                     </a>
                     <div class="">
-                        <button type="button" class="btn btn-success">Inicio Sesión</button>
+                        <a href="login.php" class="btn btn-success">Inicio Sesión</a>
                         <button type="button" class="btn btn-outline-success">Registrarse</button>
 
                     </div>
