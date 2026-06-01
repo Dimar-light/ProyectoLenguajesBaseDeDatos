@@ -115,7 +115,7 @@ https://templatemo.com/tm-559-zay-shop
                     </a>
                     <div class="">
                         <a href="login.php" class="btn btn-success">Inicio Sesión</a>
-                        <button type="button" class="btn btn-outline-success">Registrarse</button>
+                        <a href="register.php" class="btn btn-outline-success">Registrarse</a>
 
                     </div>
                 </div>
