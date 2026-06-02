@@ -132,25 +132,8 @@
     <script src="assets/js/jquery-migrate-1.2.1.min.js"></script>
     <script src="assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/templatemo.js"></script>
-
-    <script>
-    function togglePassword(id, button) {
-        const input = document.getElementById(id);
-        const icon = button.querySelector("i");
-
-        if (input.type === "password") {
-            input.type = "text";
-            icon.classList.remove("fa-eye");
-            icon.classList.add("fa-eye-slash");
-        } else {
-            input.type = "password";
-            icon.classList.remove("fa-eye-slash");
-            icon.classList.add("fa-eye");
-        }
-    }
-    </script>
+    <script src="assets/js/login.js"></script>
 
 </body>
 
 </html>
-```
