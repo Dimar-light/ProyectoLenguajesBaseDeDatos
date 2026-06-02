@@ -84,7 +84,7 @@
     </nav>
     <!-- Close Header -->
 
-    <!-- FORMULARIO DE RECUPERACIÓN -->
+    <!-- Formulario de Recuperación -->
     <section class="container py-5 flex-grow-1">
         <div class="row justify-content-center py-5">
             <div class="col-md-6 col-lg-5 shadow p-4 rounded bg-white">
@@ -113,13 +113,15 @@
             </div>
         </div>
     </section>
+    <!-- Fin del Formulario -->
 
     <!-- Start Script -->
     <script src="assets/js/jquery-1.11.0.min.js"></script>
     <script src="assets/js/jquery-migrate-1.2.1.min.js"></script>
     <script src="assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/templatemo.js"></script>
-    <script src="assets/js/custom.js"></script>
+    <!-- End Script -->
+
 </body>
 
 </html>
