@@ -60,7 +60,7 @@
 
                         <form id="loginForm" novalidate>
 
-                            <div class="mb-3">
+                        <div class="mb-3">
                                 <label for="email" class="form-label">Correo electrónico</label>
                                 <input
                                     type="email"
@@ -70,23 +70,17 @@
                                     placeholder="tu@correo.com"
                                     autocomplete="email"
                                     required>
-                                <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
                             </div>
-
                             <div class="mb-3">
-                                <label for="password" class="form-label">Contraseña</label>
-                                <div class="input-group">
-                                    <input
-                                        type="password"
-                                        class="form-control"
-                                        id="password"
-                                        name="password"
-                                        placeholder="••••••••"
-                                        autocomplete="current-password"
-                                        required
-                                        minlength="6">
-                                </div>
-                                <div class="invalid-feedback">La contraseña debe tener al menos 6 caracteres.</div>
+                                <label class="form-label">Contraseña</label>
+                                  <div class="input-group">
+                                    <input type="password" class="form-control" id="password"
+                                        placeholder="Mínimo 8 caracteres">
+
+                                    <button class="btn btn-outline-secondary" type="button"
+                                        onclick="togglePassword('password', this)">
+                                        <i class="fa fa-eye"></i>
+                                    </button>
                             </div>
 
                             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -120,30 +114,12 @@
     </section>
     <!-- End Login Section -->
 
-
-    <!-- Start Footer -->
-    <footer class="bg-dark py-4 mt-auto" id="tempaltemo_footer">
-        <div class="w-100 bg-dark">
-            <div class="container">
-                <div class="row pt-2">
-                    <div class="col-12">
-                        <p class="text-left text-light mb-0">
-                            Copyright &copy; 2026 GameZone
-                            | Designed by <a rel="sponsored" href="https://templatemo.com"
-                                target="_blank" class="text-success">TemplateMo</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
-    <!-- End Footer -->
-
     <!-- Start Script -->
     <script src="assets/js/jquery-1.11.0.min.js"></script>
     <script src="assets/js/jquery-migrate-1.2.1.min.js"></script>
     <script src="assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/templatemo.js"></script>
+    <script src="assets/js/login.js"></script>
     <!-- End Script -->
 
 </body>
