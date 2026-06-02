@@ -37,34 +37,55 @@
     <!-- End Header -->
 
     <!-- Formulario de Recuperación -->
-    <section class="container py-5 flex-grow-1">
-        <div class="row justify-content-center py-5">
-            <div class="col-md-6 col-lg-5 shadow p-4 rounded bg-white">
-                <div class="text-center mb-4">
-                    <h2 class="h2 text-success"><b>¿Olvidaste tu contraseña?</b></h2>
-                    <p class="text-muted">Introduce tu correo electrónico registrado y te enviaremos las instrucciones para restablecer tu acceso al servidor.</p>
-                </div>
-                
-                <form action="" method="POST">
-                    <div class="mb-4">
-                        <label for="recoveryEmail" class="form-label font-weight-bold">Correo Electrónico</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-success text-white"><i class="fa fa-envelope"></i></span>
-                            <input type="email" class="form-control" id="recoveryEmail" name="email" placeholder="ejemplo@correo.com" required>
+<section class="login-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+
+                <div class="login-card">
+
+                    <div class="login-card__header">
+                        <h1 class="login-card__title">Recuperar acceso</h1>
+                        <p class="login-card__subtitle">Te enviaremos un enlace a tu correo</p>
+                    </div>
+
+                    <!-- Mensaje de error -->
+                    <div class="alert alert-danger d-none" id="recoverError" role="alert">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        <span id="recoverErrorText">No encontramos ese correo registrado.</span>
+                    </div>
+
+                    <!-- Mensaje de éxito -->
+                    <div class="alert alert-success d-none" id="recoverSuccess" role="alert">
+                        <i class="fa fa-check-circle me-2"></i>
+                        ¡Enlace enviado! Revisa tu bandeja de entrada.
+                    </div>
+
+                    <form id="recoverForm" action="" method="POST" novalidate>
+
+                        <div class="mb-4">
+                            <label for="recoveryEmail" class="form-label">Correo electrónico</label>
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="recoveryEmail"
+                                name="email"
+                                placeholder="tu@correo.com"
+                                autocomplete="email"
+                                required>
                         </div>
-                    </div>
-                    
-                    <div class="d-grid gap-2 mb-3">
-                        <button type="submit" class="btn btn-success btn-lg text-white">Enviar enlace de recuperación</button>
-                    </div>
-                    
-                    <div class="text-center mt-4">
-                        <a href="login.php" class="text-decoration-none text-success"><i class="fa fa-arrow-left me-2"></i>Volver al Inicio de Sesión</a>
-                    </div>
-                </form>
+
+                        <button type="submit" class="btn btn-success w-100 btn-lg">
+                            Enviar enlace de recuperación
+                        </button>
+
+                    </form>
+
+                </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
     <!-- Fin del Formulario -->
 
     <!-- Start Script -->
