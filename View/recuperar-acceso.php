@@ -75,8 +75,8 @@
                         <span class="position-absolute top-0 left-100 translate-middle badge rounded-pill bg-light text-dark">+99</span>
                     </a>
                     <div>
-                        <button type="button" class="btn btn-success">Inicio Sesión</button>
-                        <button type="button" class="btn btn-outline-success">Registrarse</button>
+                        <a href="login.php" class="btn btn-success">Inicio Sesión</a>
+                        <a href="register.php" class="btn btn-outline-success">Registrarse</a>
                     </div>
                 </div>
             </div>
@@ -107,30 +107,12 @@
                     </div>
                     
                     <div class="text-center mt-4">
-                        <a href="#" class="text-decoration-none text-success"><i class="fa fa-arrow-left me-2"></i>Volver al Inicio de Sesión</a>
+                        <a href="login.php" class="text-decoration-none text-success"><i class="fa fa-arrow-left me-2"></i>Volver al Inicio de Sesión</a>
                     </div>
                 </form>
             </div>
         </div>
     </section>
-
-    <!-- Start Footer -->
-    <footer class="bg-dark py-4 mt-auto" id="tempaltemo_footer">
-        <div class="w-100 bg-dark">
-            <div class="container">
-                <div class="row pt-2">
-                    <div class="col-12">
-                        <p class="text-left text-light mb-0">
-                            Copyright &copy; 2026 GameZone
-                            | Designed by <a rel="sponsored" href="https://templatemo.com"
-                                target="_blank" class="text-success">TemplateMo</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
-    <!-- End Footer -->
 
     <!-- Start Script -->
     <script src="assets/js/jquery-1.11.0.min.js"></script>

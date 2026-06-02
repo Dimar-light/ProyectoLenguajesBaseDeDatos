@@ -94,7 +94,7 @@
                                     <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
                                     <label class="form-check-label" for="rememberMe">Recordarme</label>
                                 </div>
-                                <a href="forgot-password.php" class="text-success text-decoration-none small fw-medium">
+                                <a href="recuperar-acceso.php" class="text-success text-decoration-none small fw-medium">
                                     ¿Olvidaste tu contraseña?
                                 </a>
                             </div>
