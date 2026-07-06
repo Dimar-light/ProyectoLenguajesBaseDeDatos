@@ -1,3 +1,11 @@
+<?php
+session_start();
+
+$loginError = isset($_GET['error']);
+$loginSuccess = isset($_GET['success']);
+$rawEmail = $_GET['email'] ?? ($_COOKIE['remembered_email'] ?? '');
+$savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
+?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -46,40 +54,43 @@
                         </div>
 
                         <!-- Mensaje de error -->
-                        <div class="alert alert-danger d-none" id="loginError" role="alert">
+                        <div class="alert alert-danger <?php echo $loginError ? '' : 'd-none'; ?>" id="loginError" role="alert">
                             <i class="fa fa-exclamation-circle me-2"></i>
-                            <span id="loginErrorText">Correo o contraseña incorrectos.</span>
+                            <span id="loginErrorText">
+                                <?php echo $loginError ? 'Credenciales incorrectas o usuario inactivo.' : 'Correo o contraseña incorrectos.'; ?>
+                            </span>
                         </div>
 
                         <!-- Mensaje de éxito -->
-                        <div class="alert alert-success d-none" id="loginSuccess" role="alert">
+                        <div class="alert alert-success <?php echo $loginSuccess ? '' : 'd-none'; ?>" id="loginSuccess" role="alert">
                             <i class="fa fa-check-circle me-2"></i>
                             ¡Bienvenido de vuelta! Redirigiendo...
                         </div>
 
-                        <form id="loginForm" novalidate>
-
-                        <div class="mb-3">
+                        <form id="loginForm" action="../Controller/LoginController.php" method="POST" novalidate>
+                            <div class="mb-3">
                                 <label for="email" class="form-label">Correo electrónico</label>
                                 <input
                                     type="email"
                                     class="form-control"
                                     id="email"
                                     name="email"
+                                    value="<?php echo $savedEmail; ?>"
                                     placeholder="tu@correo.com"
                                     autocomplete="email"
                                     required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Contraseña</label>
-                                  <div class="input-group">
-                                    <input type="password" class="form-control" id="password"
-                                        placeholder="Mínimo 8 caracteres">
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="password"
+                                        placeholder="Mínimo 8 caracteres" autocomplete="current-password" required>
 
                                     <button class="btn btn-outline-secondary" type="button"
                                         onclick="togglePassword('password', this)">
                                         <i class="fa fa-eye"></i>
                                     </button>
+                                </div>
                             </div>
 
                             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -92,7 +103,7 @@
                                 </a>
                             </div>
 
-                            <button type="submit" class="btn btn-success w-100 btn-lg" id="loginBtn">
+                            <button type="submit" class="btn btn-success w-100 btn-lg" id="loginBtn" name="loginBtn">
                                 Iniciar sesión
                             </button>
 
