@@ -20,7 +20,8 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/templatemo.css">
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
     <link rel="stylesheet" href="assets/css/fontawesome.min.css">
     <link rel="stylesheet" href="assets/css/login.css">
 </head>
@@ -53,19 +54,28 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
                             <p class="login-card__subtitle">Accede a tu cuenta GameZone</p>
                         </div>
 
+
                         <!-- Mensaje de error -->
                         <div class="alert alert-danger <?php echo $loginError ? '' : 'd-none'; ?>" id="loginError" role="alert">
+
+                        <div class="alert alert-danger d-none" id="loginError" role="alert">
+
                             <i class="fa fa-exclamation-circle me-2"></i>
                             <span id="loginErrorText">
                                 <?php echo $loginError ? 'Credenciales incorrectas o usuario inactivo.' : 'Correo o contraseña incorrectos.'; ?>
                             </span>
                         </div>
 
+
                         <!-- Mensaje de éxito -->
                         <div class="alert alert-success <?php echo $loginSuccess ? '' : 'd-none'; ?>" id="loginSuccess" role="alert">
+
+                        <div class="alert alert-success d-none" id="loginSuccess" role="alert">
+
                             <i class="fa fa-check-circle me-2"></i>
                             ¡Bienvenido de vuelta! Redirigiendo...
                         </div>
+
 
                         <form id="loginForm" action="../Controller/LoginController.php" method="POST" novalidate>
                             <div class="mb-3">
@@ -79,12 +89,37 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
                                     placeholder="tu@correo.com"
                                     autocomplete="email"
                                     required>
+
+                        <?php
+                        if (session_status() == PHP_SESSION_NONE) {
+                            session_start();
+                        }
+                        if (isset($_SESSION['error_login'])):
+                            ?>
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fa fa-exclamation-circle me-2"></i>
+                                <span><?php echo $_SESSION['error_login'];
+                                unset($_SESSION['error_login']); ?></span>
+
                             </div>
+                        <?php endif; ?>
+
+                        <form action="../Controller/UsuarioController.php?op=login" method="POST" novalidate>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Correo electrónico</label>
+                                <input type="email" class="form-control" id="email" name="txtCorreo"
+                                    placeholder="tu@correo.com" autocomplete="email" required>
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label">Contraseña</label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="password" name="password"
                                         placeholder="Mínimo 8 caracteres" autocomplete="current-password" required>
+                                    <input type="password" class="form-control" id="password" name="txtContrasenna"
+                                        placeholder="Mínimo 8 caracteres" required>
+
 
                                     <button class="btn btn-outline-secondary" type="button"
                                         onclick="togglePassword('password', this)">
@@ -98,7 +133,8 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
                                     <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
                                     <label class="form-check-label" for="rememberMe">Recordarme</label>
                                 </div>
-                                <a href="recuperar-acceso.php" class="text-success text-decoration-none small fw-medium">
+                                <a href="recuperar-acceso.php"
+                                    class="text-success text-decoration-none small fw-medium">
                                     ¿Olvidaste tu contraseña?
                                 </a>
                             </div>
@@ -113,7 +149,8 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
 
                         <p class="text-center text-muted small mb-0">
                             ¿No tienes cuenta?
-                            <a href="register.php" class="text-success fw-medium text-decoration-none">Regístrate gratis</a>
+                            <a href="register.php" class="text-success fw-medium text-decoration-none">Regístrate
+                                gratis</a>
                         </p>
 
                     </div>
