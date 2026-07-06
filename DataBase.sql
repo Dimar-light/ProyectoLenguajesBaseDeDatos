@@ -185,3 +185,427 @@ BEGIN
 END $$
 
 DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar roles
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarRoles;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarRoles()
+BEGIN
+
+    SELECT  consecutivo,
+            descripcion
+    FROM rol
+    ORDER BY descripcion;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: validar correo usuario
+-- ============================================
+DROP PROCEDURE IF EXISTS spValidarCorreoUsuario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spValidarCorreoUsuario(
+    IN pCorreoElectronico VARCHAR(100)
+)
+BEGIN
+
+    SELECT  consecutivo,
+            correoElectronico
+    FROM usuario
+    WHERE correoElectronico = pCorreoElectronico;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: registrar usuario administrador
+-- ============================================
+DROP PROCEDURE IF EXISTS spRegistrarUsuarioAdmin;
+
+DELIMITER $$
+
+CREATE PROCEDURE spRegistrarUsuarioAdmin(
+    IN pNombre VARCHAR(100),
+    IN pCorreoElectronico VARCHAR(100),
+    IN pContrasenna VARCHAR(255),
+    IN pTelefono VARCHAR(20),
+    IN pConsecutivoRol INT
+)
+BEGIN
+
+    DECLARE vIdentificacion VARCHAR(20);
+
+    SET vIdentificacion = CONCAT(
+        'USR-',
+        LEFT(REPLACE(UUID(), '-', ''), 16)
+    );
+
+    INSERT INTO usuario (
+        identificacion,
+        nombre,
+        correoElectronico,
+        contrasenna,
+        estado,
+        telefono,
+        direccion,
+        consecutivoRol
+    )
+    VALUES (
+        vIdentificacion,
+        pNombre,
+        pCorreoElectronico,
+        pContrasenna,
+        'Activo',
+        pTelefono,
+        NULL,
+        pConsecutivoRol
+    );
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar usuarios
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarUsuarios;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarUsuarios()
+BEGIN
+
+    SELECT  u.consecutivo,
+            u.nombre,
+            u.correoElectronico,
+            u.estado,
+            u.telefono,
+            u.consecutivoRol,
+            r.descripcion AS rolDescripcion
+    FROM usuario u
+    INNER JOIN rol r
+        ON r.consecutivo = u.consecutivoRol
+    ORDER BY u.consecutivo DESC;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar usuario
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarUsuario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarUsuario(
+    IN pConsecutivo INT
+)
+BEGIN
+
+    SELECT  consecutivo,
+            nombre,
+            correoElectronico,
+            telefono,
+            consecutivoRol,
+            estado
+    FROM usuario
+    WHERE consecutivo = pConsecutivo;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: actualizar usuario
+-- ============================================
+DROP PROCEDURE IF EXISTS spActualizarUsuario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spActualizarUsuario(
+    IN pConsecutivo INT,
+    IN pNombre VARCHAR(100),
+    IN pConsecutivoRol INT
+)
+BEGIN
+
+    UPDATE usuario
+    SET nombre = pNombre,
+        consecutivoRol = pConsecutivoRol
+    WHERE consecutivo = pConsecutivo;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: cambiar estado usuario
+-- ============================================
+DROP PROCEDURE IF EXISTS spCambiarEstadoUsuario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spCambiarEstadoUsuario(
+    IN pConsecutivo INT,
+    IN pEstado VARCHAR(20)
+)
+BEGIN
+
+    UPDATE usuario
+    SET estado = pEstado
+    WHERE consecutivo = pConsecutivo;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar categorias
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarCategorias;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarCategorias()
+BEGIN
+
+    SELECT  cons_categoria,
+            nombre_categoria
+    FROM categoria
+    WHERE estado = 'Activo'
+    ORDER BY nombre_categoria ASC;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: validar nombre producto
+-- ============================================
+DROP PROCEDURE IF EXISTS spValidarNombreProducto;
+
+DELIMITER $$
+
+CREATE PROCEDURE spValidarNombreProducto(
+    IN pNombreProducto VARCHAR(150),
+    IN pConsProducto INT
+)
+BEGIN
+
+    SELECT  cons_producto,
+            nombre_producto
+    FROM producto
+    WHERE LOWER(TRIM(nombre_producto)) = LOWER(TRIM(pNombreProducto))
+      AND (pConsProducto = 0 OR cons_producto <> pConsProducto);
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: registrar producto
+-- ============================================
+DROP PROCEDURE IF EXISTS spRegistrarProducto;
+
+DELIMITER $$
+
+CREATE PROCEDURE spRegistrarProducto(
+    IN pNombreProducto VARCHAR(150),
+    IN pDescripcionProducto TEXT,
+    IN pImagen VARCHAR(300),
+    IN pPrecio DECIMAL(10,2),
+    IN pExistencia INT,
+    IN pExistenciaMin INT,
+    IN pExistenciaMax INT,
+    IN pConsCategoria INT,
+    IN pTipoProducto VARCHAR(30)
+)
+BEGIN
+
+    INSERT INTO producto (
+        nombre_producto,
+        descripcion_producto,
+        imagen,
+        precio,
+        unidad_medida,
+        existencia,
+        existenciaMin,
+        existenciaMax,
+        estado,
+        cons_categoria,
+        tipo_producto
+    )
+    VALUES (
+        pNombreProducto,
+        pDescripcionProducto,
+        pImagen,
+        pPrecio,
+        'Unidad',
+        pExistencia,
+        pExistenciaMin,
+        pExistenciaMax,
+        'Activo',
+        pConsCategoria,
+        pTipoProducto
+    );
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar productos
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarProductos;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarProductos()
+BEGIN
+
+    SELECT  p.cons_producto,
+            p.nombre_producto,
+            p.descripcion_producto,
+            p.imagen,
+            p.precio,
+            p.existencia,
+            p.existenciaMin,
+            p.existenciaMax,
+            p.estado,
+            p.tipo_producto,
+            p.cons_categoria,
+            c.nombre_categoria
+    FROM producto p
+    INNER JOIN categoria c
+        ON p.cons_categoria = c.cons_categoria
+    ORDER BY p.cons_producto DESC;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar producto
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarProducto;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarProducto(
+    IN pConsProducto INT
+)
+BEGIN
+
+    SELECT  cons_producto,
+            nombre_producto,
+            descripcion_producto,
+            imagen,
+            precio,
+            existencia,
+            existenciaMin,
+            existenciaMax,
+            estado,
+            cons_categoria,
+            tipo_producto
+    FROM producto
+    WHERE cons_producto = pConsProducto;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: actualizar producto
+-- ============================================
+DROP PROCEDURE IF EXISTS spActualizarProducto;
+
+DELIMITER $$
+
+CREATE PROCEDURE spActualizarProducto(
+    IN pConsProducto INT,
+    IN pNombreProducto VARCHAR(150),
+    IN pDescripcionProducto TEXT,
+    IN pImagen VARCHAR(300),
+    IN pPrecio DECIMAL(10,2),
+    IN pExistencia INT,
+    IN pExistenciaMin INT,
+    IN pExistenciaMax INT,
+    IN pConsCategoria INT,
+    IN pTipoProducto VARCHAR(30)
+)
+BEGIN
+
+    UPDATE producto
+    SET nombre_producto = pNombreProducto,
+        descripcion_producto = pDescripcionProducto,
+        imagen = pImagen,
+        precio = pPrecio,
+        existencia = pExistencia,
+        existenciaMin = pExistenciaMin,
+        existenciaMax = pExistenciaMax,
+        cons_categoria = pConsCategoria,
+        tipo_producto = pTipoProducto
+    WHERE cons_producto = pConsProducto;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: cambiar estado producto
+-- ============================================
+DROP PROCEDURE IF EXISTS spCambiarEstadoProducto;
+
+DELIMITER $$
+
+CREATE PROCEDURE spCambiarEstadoProducto(
+    IN pConsProducto INT,
+    IN pEstado VARCHAR(20)
+)
+BEGIN
+
+    UPDATE producto
+    SET estado = pEstado
+    WHERE cons_producto = pConsProducto;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: consultar productos activos
+-- ============================================
+DROP PROCEDURE IF EXISTS spConsultarProductosActivos;
+
+DELIMITER $$
+
+CREATE PROCEDURE spConsultarProductosActivos()
+BEGIN
+
+    SELECT  p.cons_producto,
+            p.nombre_producto,
+            p.descripcion_producto,
+            p.imagen,
+            p.precio,
+            p.existencia,
+            p.tipo_producto,
+            c.nombre_categoria
+    FROM producto p
+    INNER JOIN categoria c
+        ON p.cons_categoria = c.cons_categoria
+    WHERE p.estado = 'Activo'
+    ORDER BY p.cons_producto DESC;
+
+END $$
+
+DELIMITER ;
