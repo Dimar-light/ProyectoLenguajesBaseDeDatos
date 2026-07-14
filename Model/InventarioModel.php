@@ -1,79 +1,139 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/UtilitarioModel.php';
-
-class InventarioModel
-{
-
-    public function obtenerTodosLosProductos()
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/UtilitarioModel.php';
+ 
+    function ObtenerTodosLosProductosModel()
     {
-        try {
+        try
+        {
             $conn = OpenDB();
+ 
             $sql = "CALL spObtenerTodosLosProductos()";
             $response = $conn->query($sql);
-
-            $productos = [];
-            if ($response) {
-                while ($fila = $response->fetch_assoc()) {
-                    $productos[] = $fila;
-                }
+ 
+            $datos = [];
+            while($fila = $response->fetch_assoc())
+            {
+                $datos[] = $fila;
             }
+ 
             CloseDB($conn);
-            return $productos;
-        } catch (Exception $ex) {
-            AddError($ex, "obtenerTodosLosProductos");
+            return $datos;
+        }
+        catch(Exception $e)
+        {
+            AddError($e, 'ObtenerTodosLosProductosModel');
             return [];
         }
     }
-    public function obtenerExistenciaProducto($cons_producto)
+ 
+    function ObtenerExistenciaProductoModel($consProducto)
     {
-        try {
+        try
+        {
             $conn = OpenDB();
-            $sql = "SELECT existencia FROM producto WHERE cons_producto = $cons_producto";
+ 
+            $sql = "CALL spObtenerExistenciaProducto('$consProducto')";
             $response = $conn->query($sql);
-
+ 
             $stock = 0;
-            if ($response && $fila = $response->fetch_assoc()) {
-                $stock = $fila['existencia'];
+            if($fila = $response->fetch_assoc())
+            {
+                $stock = $fila["existencia"];
             }
+ 
             CloseDB($conn);
             return $stock;
-        } catch (Exception $ex) {
-            AddError($ex, "obtenerExistenciaProducto");
+        }
+        catch(Exception $e)
+        {
+            AddError($e, 'ObtenerExistenciaProductoModel');
             return 0;
         }
     }
-
-    public function registrarMovimientoInventario($cons_producto, $cantidad, $tipo_movimiento, $observaciones)
+ 
+    function RegistrarMovimientoInventarioModel($consProducto, $cantidad, $tipoMovimiento, $observaciones)
     {
-        try {
+        try
+        {
             $conn = OpenDB();
-
-            $obs = $conn->real_escape_string($observaciones);
-            $tipo = $conn->real_escape_string($tipo_movimiento);
-
-            $sql = "CALL spRegistrarMovimientoInventario($cons_producto, $cantidad, '$tipo', '$obs')";
+ 
+            $tipoMovimiento = $conn->real_escape_string($tipoMovimiento);
+            $observaciones  = $conn->real_escape_string($observaciones);
+ 
+            $sql = "CALL spRegistrarMovimientoInventario(
+                        '$consProducto',
+                        '$cantidad',
+                        '$tipoMovimiento',
+                        '$observaciones'
+                    )";
+ 
             $response = $conn->query($sql);
-
+ 
             CloseDB($conn);
-            return true;
-        } catch (Exception $ex) {
-            AddError($ex, "registrarMovimientoInventario");
+            return $response;
+        }
+        catch(Exception $e)
+        {
+            AddError($e, 'RegistrarMovimientoInventarioModel');
             return false;
         }
     }
-
-    public function procesarLineaVentaYStock($cons_venta, $cons_producto, $cantidad, $monto, $impuesto, $neto)
+ 
+    function CrearEncabezadoVentaModel($consecutivoUsuario, $montoVentaBrut, $impuestoVentaTot, $montoVentaNet)
     {
-        try {
+        try
+        {
             $conn = OpenDB();
-            $sql = "CALL spProcesarLineaVentaInventario($cons_venta, $cons_producto, $cantidad, $monto, $impuesto, $neto)";
+ 
+            $sql = "CALL spCrearEncabezadoVenta(
+                        '$consecutivoUsuario',
+                        '$montoVentaBrut',
+                        '$impuestoVentaTot',
+                        '$montoVentaNet'
+                    )";
+ 
             $response = $conn->query($sql);
-
+ 
+            $consVenta = null;
+            if($fila = $response->fetch_assoc())
+            {
+                $consVenta = $fila["cons_venta"];
+            }
+ 
             CloseDB($conn);
-            return true;
-        } catch (Exception $ex) {
-            AddError($ex, "procesarLineaVentaYStock");
+            return $consVenta;
+        }
+        catch(Exception $e)
+        {
+            AddError($e, 'CrearEncabezadoVentaModel');
+            return null;
+        }
+    }
+ 
+    function ProcesarLineaVentaInventarioModel($consVenta, $consProducto, $cantidad, $montoLinea, $impuestoLinea, $montoNetoLinea)
+    {
+        try
+        {
+            $conn = OpenDB();
+ 
+            $sql = "CALL spProcesarLineaVentaInventario(
+                        '$consVenta',
+                        '$consProducto',
+                        '$cantidad',
+                        '$montoLinea',
+                        '$impuestoLinea',
+                        '$montoNetoLinea'
+                    )";
+ 
+            $response = $conn->query($sql);
+ 
+            CloseDB($conn);
+            return $response;
+        }
+        catch(Exception $e)
+        {
+            AddError($e, 'ProcesarLineaVentaInventarioModel');
             return false;
         }
     }
-}
+?>

@@ -6,7 +6,7 @@ if (session_status() == PHP_SESSION_NONE) {
 function OpenDB()
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    return new mysqli("127.0.0.1", "root", "", "GamezoneDB", 3306);
+    return new mysqli("127.0.0.1", "root", "", "GamezoneDB", 3307);
 }
 
 function CloseDB($conn)

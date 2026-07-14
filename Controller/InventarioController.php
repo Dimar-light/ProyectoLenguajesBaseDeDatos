@@ -1,47 +1,68 @@
 <?php
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
-require_once '../Model/InventarioModel.php';
-
-$inventarioController = new InventarioController();
-
-if (isset($_GET['op'])) {
-    if ($_GET['op'] == 'registrarMovimiento') {
-        $inventarioController->registrarMovimiento();
-    }
-}
-
-class InventarioController
-{
-    private $modelo;
-
-    public function __construct()
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/InventarioModel.php';
+ 
+    if(session_status() == PHP_SESSION_NONE)
     {
-        $this->modelo = new InventarioModel();
+        session_start();
     }
-
-    public function registrarMovimiento()
+ 
+    if(!isset($_SESSION["id_usuario"]) || $_SESSION["id_rol"] != 1)
     {
-        if (!isset($_SESSION['id_rol']) || $_SESSION['id_rol'] != 1) {
-            header("Location: ../View/index.php");
-            exit();
-        }
-
-        $cons_producto = intval($_POST['cons_producto']);
-        $tipo_movimiento = $_POST['tipo_movimiento'];
-        $cantidad = intval($_POST['cantidad']);
-        $observaciones = $_POST['observaciones'];
-
-        $exito = $this->modelo->registrarMovimientoInventario($cons_producto, $cantidad, $tipo_movimiento, $observaciones);
-
-        if ($exito) {
-            $_SESSION['msg_inventario'] = "El movimiento se procesó e impactó el almacén con éxito.";
-        } else {
-            $_SESSION['error_inventario'] = "No se pudo registrar el movimiento. Verifique los parámetros o el log de errores.";
-        }
-
-        header("Location: ../View/inventario.php");
+        header("Location: ../View/index.php");
         exit();
     }
-}
+ 
+    if(isset($_POST["btnRegistrarMovimiento"]))
+    {
+        $consProducto    = (int)($_POST["cons_producto"] ?? 0);
+        $tipoMovimiento  = $_POST["tipo_movimiento"] ?? "";
+        $cantidad        = (int)($_POST["cantidad"] ?? 0);
+        $observaciones   = trim($_POST["observaciones"] ?? "");
+ 
+        if(
+            $consProducto <= 0 ||
+            $tipoMovimiento == "" ||
+            $cantidad <= 0 ||
+            $observaciones == ""
+        )
+        {
+            $_SESSION["error_inventario"] = "Debe completar todos los campos correctamente.";
+        }
+        else if($tipoMovimiento != "entrada" && $tipoMovimiento != "salida")
+        {
+            $_SESSION["error_inventario"] = "Tipo de movimiento no válido.";
+        }
+        else
+        {
+            if($tipoMovimiento == "salida")
+            {
+                $stockActual = ObtenerExistenciaProductoModel($consProducto);
+ 
+                if($cantidad > $stockActual)
+                {
+                    $_SESSION["error_inventario"] = "No hay stock suficiente. Existencia actual: " . $stockActual;
+                    header("Location: ../View/inventario.php");
+                    exit();
+                }
+            }
+ 
+            $resultado = RegistrarMovimientoInventarioModel(
+                $consProducto,
+                $cantidad,
+                $tipoMovimiento,
+                $observaciones
+            );
+ 
+            if($resultado)
+            {
+                $_SESSION["msg_inventario"] = "El movimiento se registró correctamente.";
+            }
+            else
+            {
+                $_SESSION["error_inventario"] = "No se pudo registrar el movimiento. Intente de nuevo.";
+            }
+        }
+    }
+ 
+    $productos = ObtenerTodosLosProductosModel();
+?>

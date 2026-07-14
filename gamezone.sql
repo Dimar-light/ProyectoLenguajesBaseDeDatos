@@ -1,4 +1,4 @@
--- DROP DATABASE IF EXISTS GamezoneDB;
+DROP DATABASE IF EXISTS GamezoneDB;
 CREATE DATABASE GamezoneDB CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
 USE GamezoneDB;
 
@@ -576,7 +576,6 @@ CREATE PROCEDURE spConsultarProducto(
     IN pConsProducto INT
 )
 BEGIN
-
     SELECT  cons_producto,
             nombre_producto,
             descripcion_producto,
@@ -587,10 +586,14 @@ BEGIN
             existenciaMax,
             estado,
             cons_categoria,
-            tipo_producto
+            tipo_producto,
+            plataforma,
+            genero,
+            clasificacion_edad,
+            desarrollador,
+            publicador
     FROM producto
     WHERE cons_producto = pConsProducto;
-
 END $$
 
 DELIMITER ;
@@ -678,5 +681,349 @@ BEGIN
     ORDER BY p.cons_producto DESC;
 
 END $$
+
+-- ============================================
+-- PROCEDIMIENTO: registrar error
+-- ============================================
+DROP PROCEDURE IF EXISTS spRegistrarError;
+
+DELIMITER $$
+
+CREATE PROCEDURE spRegistrarError(
+    IN pMensaje             VARCHAR(8000),
+    IN pAccion              VARCHAR(100),
+    IN pConsecutivoUsuario  INT
+)
+BEGIN
+
+    INSERT INTO tb_error (Mensaje, FechaHora, Accion, ConsecutivoUsuario)
+    VALUES (pMensaje, NOW(), pAccion, pConsecutivoUsuario);
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- TABLA: tb_error (si no existe)
+-- ============================================
+CREATE TABLE IF NOT EXISTS tb_error (
+    Consecutivo         INT             NOT NULL AUTO_INCREMENT,
+    Mensaje             VARCHAR(8000)   NOT NULL,
+    FechaHora           DATETIME        NOT NULL,
+    Accion              VARCHAR(100)    NOT NULL,
+    ConsecutivoUsuario  INT             NOT NULL DEFAULT 0,
+    PRIMARY KEY (Consecutivo)
+);
+
+-- ============================================
+-- PROCEDIMIENTO: obtener todos los productos (con categoría)
+-- ============================================
+DROP PROCEDURE IF EXISTS spObtenerTodosLosProductos;
+
+DELIMITER $$
+
+CREATE PROCEDURE spObtenerTodosLosProductos()
+BEGIN
+
+    SELECT  p.cons_producto,
+            p.nombre_producto,
+            p.existencia,
+            p.existenciaMin,
+            p.existenciaMax,
+            p.estado,
+            c.nombre_categoria
+    FROM producto p
+    INNER JOIN categoria c
+        ON p.cons_categoria = c.cons_categoria
+    ORDER BY p.nombre_producto ASC;
+
+END $$
+
+-- ============================================
+-- PROCEDIMIENTO: obtener existencia de un producto
+-- ============================================
+DROP PROCEDURE IF EXISTS spObtenerExistenciaProducto;
+
+DELIMITER $$
+
+CREATE PROCEDURE spObtenerExistenciaProducto(
+    IN pConsProducto INT
+)
+BEGIN
+
+    SELECT existencia
+    FROM producto
+    WHERE cons_producto = pConsProducto;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: registrar movimiento de inventario
+-- Actualiza existencia del producto según tipo (entrada/salida)
+-- ============================================
+DROP PROCEDURE IF EXISTS spRegistrarMovimientoInventario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spRegistrarMovimientoInventario(
+    IN pConsProducto    INT,
+    IN pCantidad        INT,
+    IN pTipoMovimiento  VARCHAR(20),
+    IN pObservaciones   TEXT
+)
+BEGIN
+
+    DECLARE vConsInventario INT;
+
+    -- Crear encabezado de inventario
+    INSERT INTO inventario_enc (fec_inventario, observaciones, estado_inv)
+    VALUES (CURRENT_DATE, pObservaciones, 'Activo');
+
+    SET vConsInventario = LAST_INSERT_ID();
+
+    -- Registrar detalle
+    INSERT INTO inventario_det (consec_producto, cons_inventario, cantidad_inventario)
+    VALUES (pConsProducto, vConsInventario, pCantidad);
+
+    -- Actualizar existencia del producto
+    IF pTipoMovimiento = 'entrada' THEN
+        UPDATE producto
+        SET existencia = existencia + pCantidad
+        WHERE cons_producto = pConsProducto;
+    ELSEIF pTipoMovimiento = 'salida' THEN
+        UPDATE producto
+        SET existencia = existencia - pCantidad
+        WHERE cons_producto = pConsProducto;
+    END IF;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: crear encabezado de venta
+-- Retorna el cons_venta generado
+-- ============================================
+DROP PROCEDURE IF EXISTS spCrearEncabezadoVenta;
+
+DELIMITER $$
+
+CREATE PROCEDURE spCrearEncabezadoVenta(
+    IN pConsecutivoUsuario  INT,
+    IN pMontoVentaBrut      DECIMAL(10,2),
+    IN pImpuestoVentaTot    DECIMAL(10,2),
+    IN pMontoVentaNet       DECIMAL(10,2)
+)
+BEGIN
+
+    INSERT INTO venta_enc (consecutivo, fec_venta, monto_venta_brut, impuesto_venta_tot, monto_venta_net)
+    VALUES (pConsecutivoUsuario, CURRENT_DATE, pMontoVentaBrut, pImpuestoVentaTot, pMontoVentaNet);
+
+    -- Retorna el consecutivo recién generado
+    SELECT LAST_INSERT_ID() AS cons_venta;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: procesar línea de venta y descontar inventario
+-- ============================================
+DROP PROCEDURE IF EXISTS spProcesarLineaVentaInventario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spProcesarLineaVentaInventario(
+    IN pConsVenta       INT,
+    IN pConsProducto    INT,
+    IN pCantidad        INT,
+    IN pMontoLinea      DECIMAL(10,2),
+    IN pImpuestoLinea   DECIMAL(10,2),
+    IN pMontoNetoLinea  DECIMAL(10,2)
+)
+BEGIN
+
+    -- Insertar línea de detalle de venta
+    INSERT INTO venta_det (cons_venta, cons_producto, cantidad, monto_linea, impuesto_linea, monto_neto_linea)
+    VALUES (pConsVenta, pConsProducto, pCantidad, pMontoLinea, pImpuestoLinea, pMontoNetoLinea);
+
+    -- Descontar del inventario automáticamente
+    UPDATE producto
+    SET existencia = existencia - pCantidad
+    WHERE cons_producto = pConsProducto;
+
+END $$
+
+-- ============================================
+-- USUARIOS DE PRUEBA
+-- Correo admin:    admin@gamezone.com
+-- Contraseña:      Admin1234
+--
+-- Correo cliente:  cliente@gamezone.com
+-- Contraseña:      Cliente1234
+-- ============================================
+ 
+-- Usuario Administrador
+INSERT INTO usuario (
+    identificacion,
+    nombre,
+    correoElectronico,
+    contrasenna,
+    requiereCambioContrasenna,
+    estado,
+    telefono,
+    direccion,
+    consecutivoRol
+)
+VALUES (
+    'USR-ADMIN001',
+    'Administrador GameZone',
+    'admin@gamezone.com',
+    '$2y$10$ghokFbPc/p9b.Uee3XuoF.w3yHPtcipwxbozHYBbIPpXnhLFtsbjq',
+    0,
+    'Activo',
+    '88888888',
+    NULL,
+    1
+);
+ 
+-- Usuario Cliente
+INSERT INTO usuario (
+    identificacion,
+    nombre,
+    correoElectronico,
+    contrasenna,
+    requiereCambioContrasenna,
+    estado,
+    telefono,
+    direccion,
+    consecutivoRol
+)
+VALUES (
+    'USR-CLI001',
+    'Cliente de Prueba',
+    'cliente@gamezone.com',
+    '$2y$10$HfuDUqd2DxI0.PZgpj8BCun9EhEgzxhGYM3lVIunBx2e1ScuQR1m.',
+    0,
+    'Activo',
+    '77777777',
+    NULL,
+    2
+);
+
+-- ============================================
+-- PRODUCTOS DE PRUEBA - GameZone
+-- ============================================
+
+-- Videojuegos (cons_categoria = 1)
+INSERT INTO producto (nombre_producto, descripcion_producto, imagen, precio, unidad_medida, existencia, existenciaMin, existenciaMax, estado, cons_categoria, plataforma, genero, clasificacion_edad, desarrollador, publicador, tipo_producto)
+VALUES
+(
+    'The Legend of Zelda: Tears of the Kingdom',
+    'Continúa la aventura épica de Link en Hyrule con nuevas mecánicas de construcción y exploración aérea.',
+    'assets/img/feature_producto_01.jpg',
+    24999.99, 'Unidad', 15, 3, 50, 'Activo', 1,
+    'Nintendo Switch', 'Aventura/Acción', 'E10+', 'Nintendo EPD', 'Nintendo', 'Físico'
+),
+(
+    'God of War Ragnarök',
+    'Kratos y Atreus enfrentan el Ragnarök nórdico en esta épica secuela de acción.',
+    'assets/img/feature_produto_02.jpg',
+    22999.99, 'Unidad', 10, 2, 40, 'Activo', 1,
+    'PS5', 'Acción/Aventura', 'M', 'Santa Monica Studio', 'Sony Interactive', 'Físico'
+),
+(
+    'Elden Ring',
+    'Un RPG de mundo abierto desarrollado por FromSoftware y George R.R. Martin.',
+    'assets/img/feature_producto_03.jpg',
+    19999.99, 'Unidad', 8, 2, 30, 'Activo', 1,
+    'PS5/Xbox/PC', 'RPG/Acción', 'M', 'FromSoftware', 'Bandai Namco', 'Físico'
+),
+(
+    'Marvel Spider-Man 2',
+    'Peter Parker y Miles Morales se unen para combatir nuevas amenazas en Nueva York.',
+    'assets/img/shop_01.jpg',
+    26999.99, 'Unidad', 12, 3, 40, 'Activo', 1,
+    'PS5', 'Acción/Aventura', 'T', 'Insomniac Games', 'Sony Interactive', 'Físico'
+),
+(
+    'FIFA 25',
+    'La simulación de fútbol más realista con modos Ultimate Team, carrera y más.',
+    'assets/img/shop_02.jpg',
+    17999.99, 'Unidad', 20, 5, 60, 'Activo', 1,
+    'PS5/Xbox/PC', 'Deportes', 'E', 'EA Sports', 'Electronic Arts', 'Físico'
+),
+
+-- Accesorios (cons_categoria = 2)
+(
+    'Control DualSense PS5 Midnight Black',
+    'Control inalámbrico oficial de PlayStation 5 con retroalimentación háptica y gatillos adaptativos.',
+    'assets/img/shop_03.jpg',
+    18999.99, 'Unidad', 25, 5, 80, 'Activo', 2,
+    'PS5', NULL, NULL, 'Sony', 'Sony Interactive', 'Accesorio'
+),
+(
+    'Headset Gaming HyperX Cloud II',
+    'Audífonos gaming con sonido surround 7.1, micrófono extraíble y compatibilidad multiplataforma.',
+    'assets/img/shop_04.jpg',
+    29999.99, 'Unidad', 10, 2, 30, 'Activo', 2,
+    'PC/PS5/Xbox/Switch', NULL, NULL, 'HyperX', 'HyperX', 'Accesorio'
+),
+(
+    'Teclado Mecánico Redragon K552 RGB',
+    'Teclado mecánico compacto TKL con switches rojos, retroiluminación RGB y construcción metálica.',
+    'assets/img/shop_05.jpg',
+    21999.99, 'Unidad', 7, 2, 25, 'Activo', 2,
+    'PC', NULL, NULL, 'Redragon', 'Redragon', 'Accesorio'
+),
+(
+    'Mouse Gamer Logitech G502 Hero',
+    'Mouse gaming con sensor HERO 25K, 11 botones programables y pesas ajustables.',
+    'assets/img/shop_06.jpg',
+    16999.99, 'Unidad', 18, 3, 50, 'Activo', 2,
+    'PC', NULL, NULL, 'Logitech', 'Logitech', 'Accesorio'
+),
+
+-- Consolas (cons_categoria = 3)
+(
+    'PlayStation 5 Slim',
+    'La consola de nueva generación de Sony con SSD ultrarrápido, ray tracing y hasta 120fps.',
+    'assets/img/shop_07.jpg',
+    219999.99, 'Unidad', 5, 1, 20, 'Activo', 3,
+    'PS5', NULL, NULL, 'Sony', 'Sony Interactive', 'Consola'
+),
+(
+    'Nintendo Switch OLED',
+    'Consola híbrida con pantalla OLED de 7 pulgadas, 64GB de almacenamiento y dock mejorado.',
+    'assets/img/shop_08.jpg',
+    189999.99, 'Unidad', 6, 1, 15, 'Activo', 3,
+    'Nintendo Switch', NULL, NULL, 'Nintendo', 'Nintendo', 'Consola'
+),
+(
+    'Xbox Series S',
+    'La consola Xbox más pequeña y económica para gaming en la nube y títulos de nueva generación.',
+    'assets/img/shop_09.jpg',
+    149999.99, 'Unidad', 4, 1, 15, 'Activo', 3,
+    'Xbox', NULL, NULL, 'Microsoft', 'Microsoft', 'Consola'
+),
+
+-- Merchandising (cons_categoria = 4)
+(
+    'Figura Coleccionable Master Chief - Halo',
+    'Figura de 30cm de Master Chief con armadura detallada y accesorios intercambiables.',
+    'assets/img/shop_10.jpg',
+    12999.99, 'Unidad', 8, 2, 20, 'Activo', 4,
+    NULL, NULL, NULL, 'McFarlane Toys', 'Xbox', 'Merchandising'
+),
+(
+    'Camiseta GameZone Edición Limitada',
+    'Camiseta 100% algodón con diseño exclusivo GameZone. Disponible en tallas S, M, L, XL.',
+    'assets/img/shop_11.jpg',
+    7999.99, 'Unidad', 30, 5, 100, 'Activo', 4,
+    NULL, NULL, NULL, 'GameZone', 'GameZone', 'Merchandising'
+);
+
 
 DELIMITER ;
