@@ -20,6 +20,7 @@ CREATE TABLE usuario (
     nombre              VARCHAR(100)    NOT NULL,
     correoElectronico   VARCHAR(100)    NOT NULL UNIQUE,
     contrasenna         VARCHAR(255)    NOT NULL,
+    requiereCambioContrasenna TINYINT(1) NOT NULL DEFAULT 0,
     estado              VARCHAR(20)     NOT NULL DEFAULT 'Activo',
     telefono            VARCHAR(20),
     direccion           VARCHAR(200),
@@ -174,6 +175,7 @@ BEGIN
         u.nombre,
         u.correoElectronico,
         u.contrasenna,
+        u.requiereCambioContrasenna,
         u.consecutivoRol,
         r.descripcion AS rolDescripcion
     FROM usuario u
@@ -182,6 +184,75 @@ BEGIN
     WHERE u.correoElectronico = p_correoElectronico
       AND u.estado = 'Activo'
     LIMIT 1;
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: validar correo recuperación
+-- ============================================
+DROP PROCEDURE IF EXISTS spValidarCorreoRecuperacion;
+
+DELIMITER $$
+
+CREATE PROCEDURE spValidarCorreoRecuperacion(
+    IN pCorreoElectronico VARCHAR(100)
+)
+BEGIN
+
+    SELECT  consecutivo,
+            nombre,
+            correoElectronico
+    FROM usuario
+    WHERE correoElectronico = pCorreoElectronico
+      AND estado = 'Activo'
+    LIMIT 1;
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: guardar contraseña temporal
+-- ============================================
+DROP PROCEDURE IF EXISTS spGuardarContrasennaTemporal;
+
+DELIMITER $$
+
+CREATE PROCEDURE spGuardarContrasennaTemporal(
+    IN pCorreoElectronico VARCHAR(100),
+    IN pContrasennaTemporal VARCHAR(255)
+)
+BEGIN
+
+    UPDATE usuario
+    SET contrasenna = pContrasennaTemporal,
+        requiereCambioContrasenna = 1
+    WHERE correoElectronico = pCorreoElectronico
+      AND estado = 'Activo';
+
+END $$
+
+DELIMITER ;
+
+-- ============================================
+-- PROCEDIMIENTO: actualizar contraseña usuario
+-- ============================================
+DROP PROCEDURE IF EXISTS spActualizarContrasennaUsuario;
+
+DELIMITER $$
+
+CREATE PROCEDURE spActualizarContrasennaUsuario(
+    IN pConsecutivo INT,
+    IN pContrasennaNueva VARCHAR(255)
+)
+BEGIN
+
+    UPDATE usuario
+    SET contrasenna = pContrasennaNueva,
+        requiereCambioContrasenna = 0
+    WHERE consecutivo = pConsecutivo;
+
 END $$
 
 DELIMITER ;

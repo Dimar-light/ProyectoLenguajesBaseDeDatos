@@ -3,6 +3,7 @@ session_start();
 
 $loginError = isset($_GET['error']);
 $loginSuccess = isset($_GET['success']);
+$passwordChanged = isset($_GET['passwordChanged']);
 $rawEmail = $_GET['email'] ?? ($_COOKIE['remembered_email'] ?? '');
 $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
 ?>
@@ -57,25 +58,22 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
 
                         <!-- Mensaje de error -->
                         <div class="alert alert-danger <?php echo $loginError ? '' : 'd-none'; ?>" id="loginError" role="alert">
-
-                        <div class="alert alert-danger d-none" id="loginError" role="alert">
-
                             <i class="fa fa-exclamation-circle me-2"></i>
                             <span id="loginErrorText">
                                 <?php echo $loginError ? 'Credenciales incorrectas o usuario inactivo.' : 'Correo o contraseña incorrectos.'; ?>
                             </span>
                         </div>
 
-
                         <!-- Mensaje de éxito -->
                         <div class="alert alert-success <?php echo $loginSuccess ? '' : 'd-none'; ?>" id="loginSuccess" role="alert">
-
-                        <div class="alert alert-success d-none" id="loginSuccess" role="alert">
-
                             <i class="fa fa-check-circle me-2"></i>
                             ¡Bienvenido de vuelta! Redirigiendo...
                         </div>
 
+                        <div class="alert alert-success <?php echo $passwordChanged ? '' : 'd-none'; ?>" role="alert">
+                            <i class="fa fa-check-circle me-2"></i>
+                            Contrase&ntilde;a actualizada correctamente. Ya puedes iniciar sesi&oacute;n.
+                        </div>
 
                         <form id="loginForm" action="../Controller/LoginController.php" method="POST" novalidate>
                             <div class="mb-3">
@@ -89,27 +87,6 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
                                     placeholder="tu@correo.com"
                                     autocomplete="email"
                                     required>
-
-                        <?php
-                        if (session_status() == PHP_SESSION_NONE) {
-                            session_start();
-                        }
-                        if (isset($_SESSION['error_login'])):
-                            ?>
-                            <div class="alert alert-danger" role="alert">
-                                <i class="fa fa-exclamation-circle me-2"></i>
-                                <span><?php echo $_SESSION['error_login'];
-                                unset($_SESSION['error_login']); ?></span>
-
-                            </div>
-                        <?php endif; ?>
-
-                        <form action="../Controller/UsuarioController.php?op=login" method="POST" novalidate>
-
-                            <div class="mb-3">
-                                <label for="email" class="form-label">Correo electrónico</label>
-                                <input type="email" class="form-control" id="email" name="txtCorreo"
-                                    placeholder="tu@correo.com" autocomplete="email" required>
                             </div>
 
                             <div class="mb-3">
@@ -117,9 +94,6 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="password" name="password"
                                         placeholder="Mínimo 8 caracteres" autocomplete="current-password" required>
-                                    <input type="password" class="form-control" id="password" name="txtContrasenna"
-                                        placeholder="Mínimo 8 caracteres" required>
-
 
                                     <button class="btn btn-outline-secondary" type="button"
                                         onclick="togglePassword('password', this)">

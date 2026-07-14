@@ -6,7 +6,7 @@ if (session_status() == PHP_SESSION_NONE) {
 function OpenDB()
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    return new mysqli("127.0.0.1:3307", "root", "", "GamezoneDB");
+    return new mysqli("127.0.0.1", "root", "", "GamezoneDB", 3306);
 }
 
 function CloseDB($conn)
@@ -18,15 +18,19 @@ function CloseDB($conn)
 
 function AddError($error, $accion)
 {
-    $conn = OpenDB();
+    try {
+        $conn = OpenDB();
 
-    $mensaje = $conn->real_escape_string($error->getMessage());
-    $idUsuario = isset($_SESSION["ConsecutivoUsuario"]) ? $_SESSION["ConsecutivoUsuario"] : 0;
+        $mensaje = $conn->real_escape_string($error->getMessage());
+        $idUsuario = isset($_SESSION["ConsecutivoUsuario"]) ? $_SESSION["ConsecutivoUsuario"] : 0;
 
-    $sql = "CALL spRegistrarError('$mensaje', '$accion', '$idUsuario')";
-    $response = $conn->query($sql);
+        $sql = "CALL spRegistrarError('$mensaje', '$accion', '$idUsuario')";
+        $conn->query($sql);
 
-    CloseDB($conn);
+        CloseDB($conn);
+    } catch (Throwable $loggingException) {
+        error_log('No fue posible registrar el error en base de datos: ' . $loggingException->getMessage());
+    }
 }
 
 function RegistrarProducto($nombre, $descripcion, $imagen, $precio, $existencia, $existenciaMin, $existenciaMax, $consCategoria, $tipoProducto)

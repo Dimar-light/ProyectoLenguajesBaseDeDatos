@@ -1,3 +1,10 @@
+<?php
+session_start();
+
+$recoverError = $_GET['error'] ?? '';
+$recoverSuccess = isset($_GET['success']);
+$savedEmail = htmlspecialchars($_GET['email'] ?? '', ENT_QUOTES, 'UTF-8');
+?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -46,22 +53,32 @@
 
                     <div class="login-card__header">
                         <h1 class="login-card__title">Recuperar acceso</h1>
-                        <p class="login-card__subtitle">Te enviaremos un enlace a tu correo</p>
+                        <p class="login-card__subtitle">Te enviaremos una contrase&ntilde;a temporal a tu correo</p>
                     </div>
 
                     <!-- Mensaje de error -->
-                    <div class="alert alert-danger d-none" id="recoverError" role="alert">
+                    <div class="alert alert-danger <?php echo $recoverError !== '' ? '' : 'd-none'; ?>" id="recoverError" role="alert">
                         <i class="fa fa-exclamation-circle me-2"></i>
-                        <span id="recoverErrorText">No encontramos ese correo registrado.</span>
+                        <span id="recoverErrorText">
+                            <?php
+                            if ($recoverError === 'mail') {
+                                echo 'No fue posible enviar el correo. Revisa la configuraci&oacute;n de correo del servidor.';
+                            } elseif ($recoverError === 'empty') {
+                                echo 'Debes ingresar un correo electr&oacute;nico.';
+                            } else {
+                                echo 'No encontramos un usuario activo con ese correo.';
+                            }
+                            ?>
+                        </span>
                     </div>
 
                     <!-- Mensaje de éxito -->
-                    <div class="alert alert-success d-none" id="recoverSuccess" role="alert">
+                    <div class="alert alert-success <?php echo $recoverSuccess ? '' : 'd-none'; ?>" id="recoverSuccess" role="alert">
                         <i class="fa fa-check-circle me-2"></i>
-                        ¡Enlace enviado! Revisa tu bandeja de entrada.
+                        Contrase&ntilde;a temporal enviada. Revisa tu bandeja de entrada e inicia sesi&oacute;n para actualizarla.
                     </div>
 
-                    <form id="recoverForm" action="" method="POST" novalidate>
+                    <form id="recoverForm" action="../Controller/RecoveryController.php" method="POST" novalidate>
 
                         <div class="mb-4">
                             <label for="recoveryEmail" class="form-label">Correo electrónico</label>
@@ -70,13 +87,14 @@
                                 class="form-control"
                                 id="recoveryEmail"
                                 name="email"
+                                value="<?php echo $savedEmail; ?>"
                                 placeholder="tu@correo.com"
                                 autocomplete="email"
                                 required>
                         </div>
 
                         <button type="submit" class="btn btn-success w-100 btn-lg">
-                            Enviar enlace de recuperación
+                            Enviar contrase&ntilde;a temporal
                         </button>
 
                     </form>

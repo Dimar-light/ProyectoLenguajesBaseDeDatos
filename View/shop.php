@@ -2,6 +2,12 @@
 session_start();
 
 $usuarioActivo = $_SESSION['usuario'] ?? null;
+
+if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
+    header('Location: cambiar-contrasenna.php');
+    exit;
+}
+
 $nombreUsuario = $usuarioActivo['nombre'] ?? 'Invitado';
 ?>
 <!DOCTYPE html>

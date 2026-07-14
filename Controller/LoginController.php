@@ -2,7 +2,17 @@
 
 session_start();
 
-require_once __DIR__ . '/../Model/Database.php';
+require_once __DIR__ . '/../Model/UtilitarioModel.php';
+
+function limpiarResultadosPendientes(mysqli $connection): void
+{
+    while ($connection->more_results() && $connection->next_result()) {
+        $pendingResult = $connection->store_result();
+        if ($pendingResult instanceof mysqli_result) {
+            $pendingResult->free();
+        }
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../View/login.php');
@@ -17,8 +27,10 @@ if ($email === '' || $password === '') {
     exit;
 }
 
+$connection = null;
+
 try {
-    $connection = Database::getConnection();
+    $connection = OpenDB();
     $statement = $connection->prepare('CALL sp_validar_login(?)');
 
     if (!$statement) {
@@ -31,13 +43,8 @@ try {
     $user = $result ? $result->fetch_assoc() : null;
 
     $statement->close();
-
-    while ($connection->more_results() && $connection->next_result()) {
-        $pendingResult = $connection->store_result();
-        if ($pendingResult instanceof mysqli_result) {
-            $pendingResult->free();
-        }
-    }
+    limpiarResultadosPendientes($connection);
+    CloseDB($connection);
 
     $isValidPassword = false;
 
@@ -52,6 +59,8 @@ try {
         exit;
     }
 
+    $requiereCambioContrasenna = (int) ($user['requiereCambioContrasenna'] ?? 0);
+
     $_SESSION['usuario'] = [
         'consecutivo' => (int) $user['consecutivo'],
         'identificacion' => $user['identificacion'],
@@ -59,6 +68,7 @@ try {
         'correoElectronico' => $user['correoElectronico'],
         'consecutivoRol' => (int) $user['consecutivoRol'],
         'rol' => $user['rolDescripcion'],
+        'requiereCambioContrasenna' => $requiereCambioContrasenna,
     ];
 
     if (isset($_POST['rememberMe'])) {
@@ -67,9 +77,22 @@ try {
         setcookie('remembered_email', '', time() - 3600, '/');
     }
 
+    if ($requiereCambioContrasenna === 1) {
+        header('Location: ../View/cambiar-contrasenna.php?temporary=1');
+        exit;
+    }
+
     header('Location: ../View/shop.php?login=success');
     exit;
 } catch (Throwable $exception) {
+    if ($connection instanceof mysqli) {
+        CloseDB($connection);
+    }
+
+    if (function_exists('AddError')) {
+        AddError($exception, 'LoginController');
+    }
+
     header('Location: ../View/login.php?error=1&email=' . urlencode($email));
     exit;
 }
