@@ -6,7 +6,21 @@ if (session_status() == PHP_SESSION_NONE) {
 function OpenDB()
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    return new mysqli("127.0.0.1", "root", "", "GamezoneDB", 3307);
+
+    $conn = mysqli_init();
+    mysqli_ssl_set($conn, null, null, null, null, null);
+    mysqli_real_connect(
+        $conn,
+        "gamezone.mysql.database.azure.com",
+        "gamezone123",
+        "ProyectoWeb!2026",
+        "gamezonedb",
+        3306,
+        null,
+        MYSQLI_CLIENT_SSL | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT
+    );
+
+    return $conn;
 }
 
 function CloseDB($conn)
