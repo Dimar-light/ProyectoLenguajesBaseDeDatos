@@ -11,18 +11,129 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
 }
 
 $nombreUsuario = $usuarioActivo['nombre'] ?? null;
-
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
-$productos   = ConsultarProductosActivosModel();
-$categorias  = ConsultarCategoriasTiendaModel();
+$esAdministrador = false;
 
-$categoriaFiltro = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
+if ($usuarioActivo && $usuarioActivo["consecutivoRol"] == 1) {
+    $esAdministrador = true;
+}
+
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
+$productos = ConsultarProductosActivosModel();
+$categorias = ConsultarCategoriasTiendaModel();
+
+$categoriaFiltro = isset($_GET['categoria']) ? (int) $_GET['categoria'] : 0;
 $categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
 
 MostrarHeader();
 ?>
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>GameZone | Catálogo</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="/AvanzadaWebProyecto/public/assets/img/favicon.ico">
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
+</head>
+
+<body>
+
+    <!-- Top Nav -->
+    <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">
+        <div class="container text-light">
+            <div class="w-100 d-flex justify-content-between">
+                <div>
+                    <i class="fa fa-envelope mx-2"></i>
+                    <a class="navbar-sm-brand text-light text-decoration-none"
+                        href="mailto:hola@gamezone.com">hola@gamezone.com</a>
+                    <i class="fa fa-phone mx-2"></i>
+                    <a class="navbar-sm-brand text-light text-decoration-none" href="tel:555-123-4567">555-123-4567</a>
+                </div>
+                <div>
+                    <a class="text-light" href="https://fb.com/" target="_blank"><i
+                            class="fab fa-facebook-f fa-sm fa-fw me-2"></i></a>
+                    <a class="text-light" href="https://www.instagram.com/" target="_blank"><i
+                            class="fab fa-instagram fa-sm fa-fw me-2"></i></a>
+                    <a class="text-light" href="https://twitter.com/" target="_blank"><i
+                            class="fab fa-twitter fa-sm fa-fw me-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Navbar principal -->
+    <nav class="navbar navbar-expand-lg navbar-light shadow">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand text-success logo h1 align-self-center" href="index.php">GameZone</a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#templatemo_main_nav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="align-self-center collapse navbar-collapse flex-fill d-lg-flex justify-content-lg-between"
+                id="templatemo_main_nav">
+                <div class="flex-fill">
+                    <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto">
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.php">Inicio</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link active" href="shop.php">Tienda</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="contact.php">Contacto</a>
+                        </li>
+
+                        <?php if ($esAdministrador): ?>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/admin-usuarios.php">
+                                    Usuarios
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/admin-productos.php">
+                                    Productos
+                                </a>
+                            </li>
+
+                        <?php endif; ?>
+
+                    </ul>
+                </div>
+                <div class="navbar align-self-center d-flex align-items-center gap-3">
+                    <a class="nav-icon d-none d-lg-inline" href="#" data-bs-toggle="modal"
+                        data-bs-target="#templatemo_search">
+                        <i class="fa fa-fw fa-search text-dark"></i>
+                    </a>
+                    <?php if ($nombreUsuario): ?>
+                        <span
+                            class="small text-dark"><?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <a class="btn btn-outline-danger btn-sm"
+                            href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php">Cerrar sesión</a>
+                    <?php else: ?>
+                        <a class="btn btn-outline-success btn-sm" href="/AvanzadaWebProyecto/View/auth/login.php">Iniciar
+                            sesión</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </nav>
+
 
     <!-- Modal búsqueda -->
     <div class="modal fade bg-white" id="templatemo_search" tabindex="-1" role="dialog" aria-hidden="true">
@@ -55,12 +166,12 @@ MostrarHeader();
                             href="shop.php">Todos los productos</a>
                     </li>
                     <?php foreach ($categorias as $cat): ?>
-                    <li class="pb-3">
-                        <a class="h3 text-decoration-none <?php echo $categoriaFiltro === (int)$cat['cons_categoria'] ? 'text-success fw-bold' : 'text-dark'; ?>"
-                            href="shop.php?categoria=<?php echo $cat['cons_categoria']; ?>">
-                            <?php echo htmlspecialchars($cat['nombre_categoria'], ENT_QUOTES, 'UTF-8'); ?>
-                        </a>
-                    </li>
+                        <li class="pb-3">
+                            <a class="h3 text-decoration-none <?php echo $categoriaFiltro === (int) $cat['cons_categoria'] ? 'text-success fw-bold' : 'text-dark'; ?>"
+                                href="shop.php?categoria=<?php echo $cat['cons_categoria']; ?>">
+                                <?php echo htmlspecialchars($cat['nombre_categoria'], ENT_QUOTES, 'UTF-8'); ?>
+                            </a>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             </div>
@@ -80,67 +191,67 @@ MostrarHeader();
                 <div class="row">
                     <?php
                     $productosMostrar = $categoriaFiltro > 0
-                        ? array_filter($productos, fn($p) => (int)$p['cons_categoria'] === $categoriaFiltro)
+                        ? array_filter($productos, fn($p) => (int) $p['cons_categoria'] === $categoriaFiltro)
                         : $productos;
 
                     if (empty($productosMostrar)):
-                    ?>
-                    <div class="col-12">
-                        <div class="alert alert-info">No hay productos disponibles en esta categoría.</div>
-                    </div>
+                        ?>
+                        <div class="col-12">
+                            <div class="alert alert-info">No hay productos disponibles en esta categoría.</div>
+                        </div>
                     <?php else: ?>
-                    <?php foreach ($productosMostrar as $producto): ?>
-                    <div class="col-md-4 mb-4">
-                        <div class="card product-wap rounded-0 h-100">
-                            <div class="card rounded-0">
-                                <img class="card-img rounded-0 img-fluid"
-                                    src="<?php echo htmlspecialchars(PublicAssetUrl($producto['imagen']), ENT_QUOTES, 'UTF-8'); ?>"
-                                    alt="<?php echo htmlspecialchars($producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>"
-                                    style="height:220px; object-fit:cover;">
-                                <div
-                                    class="card-img-overlay rounded-0 product-overlay d-flex align-items-center justify-content-center">
-                                    <ul class="list-unstyled">
-                                        <li>
-                                            <a class="btn btn-success text-white mt-2"
-                                                href="shop-single.php?id=<?php echo $producto['cons_producto']; ?>">
-                                                <i class="far fa-eye"></i>
-                                            </a>
-                                        </li>
-                                        <?php if ($nombreUsuario): ?>
-                                        <li>
-                                            <a class="btn btn-success text-white mt-2"
-                                                href="shop-single.php?id=<?php echo $producto['cons_producto']; ?>">
-                                                <i class="fas fa-cart-plus"></i>
-                                            </a>
-                                        </li>
+                        <?php foreach ($productosMostrar as $producto): ?>
+                            <div class="col-md-4 mb-4">
+                                <div class="card product-wap rounded-0 h-100">
+                                    <div class="card rounded-0">
+                                        <img class="card-img rounded-0 img-fluid"
+                                            src="<?php echo htmlspecialchars(PublicAssetUrl($producto['imagen']), ENT_QUOTES, 'UTF-8'); ?>"
+                                            alt="<?php echo htmlspecialchars($producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>"
+                                            style="height:220px; object-fit:cover;">
+                                        <div
+                                            class="card-img-overlay rounded-0 product-overlay d-flex align-items-center justify-content-center">
+                                            <ul class="list-unstyled">
+                                                <li>
+                                                    <a class="btn btn-success text-white mt-2"
+                                                        href="shop-single.php?id=<?php echo $producto['cons_producto']; ?>">
+                                                        <i class="far fa-eye"></i>
+                                                    </a>
+                                                </li>
+                                                <?php if ($nombreUsuario): ?>
+                                                    <li>
+                                                        <a class="btn btn-success text-white mt-2"
+                                                            href="shop-single.php?id=<?php echo $producto['cons_producto']; ?>">
+                                                            <i class="fas fa-cart-plus"></i>
+                                                        </a>
+                                                    </li>
+                                                <?php endif; ?>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="card-body d-flex flex-column">
+                                        <a href="shop-single.php?id=<?php echo $producto['cons_producto']; ?>"
+                                            class="h3 text-decoration-none text-dark">
+                                            <?php echo htmlspecialchars($producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>
+                                        </a>
+                                        <p class="text-muted small mt-1 mb-2">
+                                            <?php echo htmlspecialchars($producto['nombre_categoria'], ENT_QUOTES, 'UTF-8'); ?>
+                                            <?php if (!empty($producto['tipo_producto'])): ?>
+                                                &bull;
+                                                <?php echo htmlspecialchars($producto['tipo_producto'], ENT_QUOTES, 'UTF-8'); ?>
+                                            <?php endif; ?>
+                                        </p>
+                                        <p class="text-success fw-bold mt-auto mb-0 text-center fs-5">
+                                            &#x20A1;<?php echo number_format($producto['precio'], 2); ?>
+                                        </p>
+                                        <?php if ((int) $producto['existencia'] <= 0): ?>
+                                            <span class="badge bg-danger mt-1 text-center w-100">Sin stock</span>
+                                        <?php elseif ((int) $producto['existencia'] <= (int) ($producto['existenciaMin'] ?? 0)): ?>
+                                            <span class="badge bg-warning text-dark mt-1 text-center w-100">Stock bajo</span>
                                         <?php endif; ?>
-                                    </ul>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="card-body d-flex flex-column">
-                                <a href="shop-single.php?id=<?php echo $producto['cons_producto']; ?>"
-                                    class="h3 text-decoration-none text-dark">
-                                    <?php echo htmlspecialchars($producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>
-                                </a>
-                                <p class="text-muted small mt-1 mb-2">
-                                    <?php echo htmlspecialchars($producto['nombre_categoria'], ENT_QUOTES, 'UTF-8'); ?>
-                                    <?php if (!empty($producto['tipo_producto'])): ?>
-                                    &bull;
-                                    <?php echo htmlspecialchars($producto['tipo_producto'], ENT_QUOTES, 'UTF-8'); ?>
-                                    <?php endif; ?>
-                                </p>
-                                <p class="text-success fw-bold mt-auto mb-0 text-center fs-5">
-                                    &#x20A1;<?php echo number_format($producto['precio'], 2); ?>
-                                </p>
-                                <?php if ((int)$producto['existencia'] <= 0): ?>
-                                <span class="badge bg-danger mt-1 text-center w-100">Sin stock</span>
-                                <?php elseif ((int)$producto['existencia'] <= (int)($producto['existenciaMin'] ?? 0)): ?>
-                                <span class="badge bg-warning text-dark mt-1 text-center w-100">Stock bajo</span>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
 
@@ -148,6 +259,6 @@ MostrarHeader();
         </div>
     </div>
 
-<?php
-MostrarFooter();
-?>
+    <?php
+    MostrarFooter();
+    ?>
