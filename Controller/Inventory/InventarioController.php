@@ -5,8 +5,8 @@
     {
         session_start();
     }
- 
-    if(!isset($_SESSION["id_usuario"]) || $_SESSION["id_rol"] != 1)
+
+    if (!isset($_SESSION['usuario']['consecutivoRol']) || $_SESSION['usuario']['consecutivoRol'] != 1) 
     {
         header("Location: /AvanzadaWebProyecto/View/shop/index.php");
         exit();
@@ -62,6 +62,9 @@
                 $_SESSION["error_inventario"] = "No se pudo registrar el movimiento. Intente de nuevo.";
             }
         }
+
+        header("Location: /AvanzadaWebProyecto/View/admin/inventario.php");
+        exit();
     }
  
     $productos = ObtenerTodosLosProductosModel();

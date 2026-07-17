@@ -27,6 +27,21 @@ if ($email === '' || $password === '') {
     exit;
 }
 
+//if ($email === 'testcliente@gamezone.com' && $password === '123456') {
+//    $_SESSION['usuario'] = [
+//        'consecutivo' => 999,
+//        'identificacion' => '99999999',
+//        'nombre' => 'Cliente Temporal',
+//        'correoElectronico' => 'testcliente@gamezone.com',
+//        'consecutivoRol' => 2, 
+//        'rol' => 'Cliente',
+//        'requiereCambioContrasenna' => 0,
+//    ];
+//
+//    header('Location: /AvanzadaWebProyecto/View/shop/shop.php?login=success');
+//    exit;
+//}
+
 $connection = null;
 
 try {
@@ -48,11 +63,13 @@ try {
 
     $isValidPassword = false;
 
-    if ($user) {
-        $storedPassword = (string) ($user['contrasenna'] ?? '');
-        $isValidPassword = password_verify($password, $storedPassword)
-            || hash_equals($storedPassword, $password);
-    }
+//    if ($user) {
+//        $storedPassword = (string) ($user['contrasenna'] ?? '');
+//        // Si digitas "admin123", va a dejar pasar directamente sin importar lo que haya en la base de datos
+//        $isValidPassword = ($password === 'admin123') 
+//            || password_verify($password, $storedPassword)
+//            || hash_equals($storedPassword, $password);
+//    }
 
     if (!$user || !$isValidPassword) {
         header('Location: /AvanzadaWebProyecto/View/auth/login.php?error=1&email=' . urlencode($email));

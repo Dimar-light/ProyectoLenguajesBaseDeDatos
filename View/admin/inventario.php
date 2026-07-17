@@ -3,7 +3,7 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-if (!isset($_SESSION['id_rol']) || $_SESSION['id_rol'] != 1) {
+if (!isset($_SESSION['usuario']['consecutivoRol']) || $_SESSION['usuario']['consecutivoRol'] != 1) {
     header("Location: /AvanzadaWebProyecto/View/shop/index.php");
     exit();
 }
@@ -11,8 +11,7 @@ if (!isset($_SESSION['id_rol']) || $_SESSION['id_rol'] != 1) {
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/InventarioModel.php';
 
-$modeloInv = new InventarioModel();
-$listaProductos = $modeloInv->obtenerTodosLosProductos();
+$listaProductos = ObtenerTodosLosProductosModel();
 
 MostrarHeader();
 ?>
@@ -66,7 +65,7 @@ MostrarHeader();
                             required>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary mt-3">Guardar Movimiento</button>
+                <button type="submit" name="btnRegistrarMovimiento" class="btn btn-primary mt-3">Guardar Movimiento</button>
             </form>
         </div>
     </div>
