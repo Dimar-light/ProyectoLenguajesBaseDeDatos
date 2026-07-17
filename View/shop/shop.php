@@ -9,6 +9,12 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
 }
  
 $nombreUsuario = $usuarioActivo['nombre'] ?? null;
+$esAdministrador = false;
+
+if($usuarioActivo && $usuarioActivo["consecutivoRol"] == 1)
+{
+    $esAdministrador = true;
+}
  
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
 $productos   = ConsultarProductosActivosModel();
@@ -72,10 +78,40 @@ $categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
                 id="templatemo_main_nav">
                 <div class="flex-fill">
                     <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto">
-                        <li class="nav-item"><a class="nav-link" href="index.php">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link active" href="shop.php">Tienda</a></li>
-                        <li class="nav-item"><a class="nav-link" href="contact.php">Contacto</a></li>
-                    </ul>
+
+    <li class="nav-item">
+        <a class="nav-link" href="index.php">Inicio</a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link active" href="shop.php">Tienda</a>
+    </li>
+
+    <li class="nav-item">
+        <a class="nav-link" href="contact.php">Contacto</a>
+    </li>
+
+    <?php if($esAdministrador): ?>
+
+        <li class="nav-item">
+            <a
+                class="nav-link"
+                href="/AvanzadaWebProyecto/View/admin/admin-usuarios.php">
+                Usuarios
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a
+                class="nav-link"
+                href="/AvanzadaWebProyecto/View/admin/admin-productos.php">
+                Productos
+            </a>
+        </li>
+
+    <?php endif; ?>
+
+</ul>
                 </div>
                 <div class="navbar align-self-center d-flex align-items-center gap-3">
                     <a class="nav-icon d-none d-lg-inline" href="#" data-bs-toggle="modal"
