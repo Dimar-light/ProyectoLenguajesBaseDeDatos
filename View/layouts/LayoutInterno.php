@@ -7,8 +7,8 @@ function MostrarHeader()
 {
     $usuarioActivo  = $_SESSION['usuario'] ?? null;
     $usuarioLogueado = $usuarioActivo !== null;
-    $esAdmin = $usuarioLogueado && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
-    $nombreUsuario = $usuarioActivo['nombre'] ?? '';
+    $esAdmin        = $usuarioLogueado && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
+    $nombreUsuario  = $usuarioActivo['nombre'] ?? '';
     ?>
     <!DOCTYPE html>
     <html lang="es">
@@ -25,13 +25,16 @@ function MostrarHeader()
 
     <nav class="navbar navbar-expand-lg navbar-light shadow">
         <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand text-success logo h1 align-self-center" href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
+            <a class="navbar-brand text-success logo h1 align-self-center"
+               href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav_principal">
+            <button class="navbar-toggler border-0" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#nav_principal">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="align-self-center collapse navbar-collapse flex-fill d-lg-flex justify-content-lg-between" id="nav_principal">
+            <div class="align-self-center collapse navbar-collapse flex-fill d-lg-flex justify-content-lg-between"
+                 id="nav_principal">
                 <div class="flex-fill">
                     <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto">
                         <li class="nav-item">
@@ -51,21 +54,42 @@ function MostrarHeader()
                                 <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/inventario.php">Inventario</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="historial-ventas.php">Ventas</a>
+                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/historial-ventas.php">Ventas</a>
                             </li>
                         <?php endif; ?>
                     </ul>
                 </div>
 
                 <div class="navbar align-self-center d-flex align-items-center gap-2">
+                    <?php if ($usuarioLogueado):
+                        $cantidadCarrito = 0;
+                        if (!empty($_SESSION['carrito'])) {
+                            foreach ($_SESSION['carrito'] as $itemCarrito) {
+                                $cantidadCarrito += (int)($itemCarrito['cantidad'] ?? 0);
+                            }
+                        }
+                    ?>
+                        <a href="/AvanzadaWebProyecto/View/shop/carrito.php"
+                           class="btn btn-outline-success btn-sm position-relative me-1">
+                            <i class="fas fa-shopping-cart"></i>
+                            <?php if ($cantidadCarrito > 0): ?>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    <?php echo $cantidadCarrito; ?>
+                                </span>
+                            <?php endif; ?>
+                        </a>
+                    <?php endif; ?>
                     <?php if ($usuarioLogueado): ?>
                         <span class="navbar-text me-2 small">
                             ¡Hola, <?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?>!
                         </span>
-                        <a href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php" class="btn btn-outline-danger btn-sm">Salir</a>
+                        <a href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php"
+                           class="btn btn-outline-danger btn-sm">Salir</a>
                     <?php else: ?>
-                        <a href="/AvanzadaWebProyecto/View/auth/login.php" class="btn btn-outline-success btn-sm">Iniciar sesión</a>
-                        <a href="/AvanzadaWebProyecto/View/auth/register.php" class="btn btn-outline-success btn-sm">Registrarse</a>
+                        <a href="/AvanzadaWebProyecto/View/auth/login.php"
+                           class="btn btn-outline-success btn-sm">Iniciar sesión</a>
+                        <a href="/AvanzadaWebProyecto/View/auth/register.php"
+                           class="btn btn-outline-secondary btn-sm">Registrarse</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -117,19 +141,23 @@ function MostrarFooter()
                 <div class="col-auto me-auto">
                     <ul class="list-inline footer-icons">
                         <li class="list-inline-item border border-light rounded-circle text-center">
-                            <a class="text-light text-decoration-none" href="http://facebook.com/" target="_blank"><i class="fab fa-facebook-f fa-lg fa-fw"></i></a>
+                            <a class="text-light text-decoration-none" href="http://facebook.com/" target="_blank">
+                                <i class="fab fa-facebook-f fa-lg fa-fw"></i></a>
                         </li>
                         <li class="list-inline-item border border-light rounded-circle text-center">
-                            <a class="text-light text-decoration-none" href="https://www.instagram.com/" target="_blank"><i class="fab fa-instagram fa-lg fa-fw"></i></a>
+                            <a class="text-light text-decoration-none" href="https://www.instagram.com/" target="_blank">
+                                <i class="fab fa-instagram fa-lg fa-fw"></i></a>
                         </li>
                         <li class="list-inline-item border border-light rounded-circle text-center">
-                            <a class="text-light text-decoration-none" href="https://twitter.com/" target="_blank"><i class="fab fa-twitter fa-lg fa-fw"></i></a>
+                            <a class="text-light text-decoration-none" href="https://twitter.com/" target="_blank">
+                                <i class="fab fa-twitter fa-lg fa-fw"></i></a>
                         </li>
                     </ul>
                 </div>
                 <div class="col-auto">
                     <div class="input-group mb-2">
-                        <input type="text" class="form-control bg-dark border-light text-light" placeholder="Correo electrónico">
+                        <input type="text" class="form-control bg-dark border-light text-light"
+                               placeholder="Correo electrónico">
                         <div class="input-group-text btn-success text-light">Suscribirme</div>
                     </div>
                 </div>

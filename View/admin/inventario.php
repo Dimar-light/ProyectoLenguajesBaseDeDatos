@@ -34,7 +34,7 @@ MostrarHeader();
     <div class="card mb-4 shadow-sm">
         <div class="card-header bg-dark text-white"><strong>Registrar Movimiento manual</strong></div>
         <div class="card-body">
-            <form action="/AvanzadaWebProyecto/Controller/Inventory/InventarioController.php?op=registrarMovimiento" method="POST">
+            <form action="/AvanzadaWebProyecto/Controller/Inventory/InventarioController.php" method="POST">
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label">Seleccionar Producto</label>

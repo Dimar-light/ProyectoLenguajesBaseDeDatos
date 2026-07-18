@@ -174,8 +174,11 @@ $relacionados = array_slice($relacionados, 0, 4);
                         <!-- Formulario agregar al carrito -->
                         <?php if ((int)$producto['existencia'] > 0): ?>
                             <?php if ($nombreUsuario): ?>
-                                <form action="/AvanzadaWebProyecto/Controller/Shop/VentaController.php" method="POST">
+                                <form action="/AvanzadaWebProyecto/Controller/Shop/CarritoController.php" method="POST">
                                     <input type="hidden" name="cons_producto" value="<?php echo $producto['cons_producto']; ?>">
+                                    <input type="hidden" name="nombre_producto" value="<?php echo htmlspecialchars($producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>">
+                                    <input type="hidden" name="precio" value="<?php echo $producto['precio']; ?>">
+                                    <input type="hidden" name="imagen" value="<?php echo htmlspecialchars($producto['imagen'], ENT_QUOTES, 'UTF-8'); ?>"
                                     <div class="row align-items-center mb-3">
                                         <div class="col-auto">
                                             <label class="fw-bold me-2">Cantidad:</label>
