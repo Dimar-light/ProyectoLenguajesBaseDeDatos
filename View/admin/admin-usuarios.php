@@ -1,67 +1,22 @@
 <?php
     include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Admin/AdminUsuarioController.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
 
     function LimpiarTexto($valor)
     {
         return htmlspecialchars($valor ?? '', ENT_QUOTES, 'UTF-8');
     }
-?>
 
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <title>GameZone | Gestión de usuarios</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    MostrarHeader([
+        'titulo' => 'GameZone | Gestión de usuarios',
+        'navActivo' => 'admin-usuarios',
+        'extraHead' => '
     <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
     <link rel="shortcut icon" type="image/x-icon" href="/AvanzadaWebProyecto/public/assets/img/favicon.ico">
-
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/login.css">
-</head>
-
-<body class="login-page">
-
-    <nav class="navbar navbar-expand-lg navbar-light shadow">
-
-        <div class="container d-flex justify-content-between align-items-center">
-
-            <a
-                class="navbar-brand text-success logo h1 align-self-center"
-                href="/AvanzadaWebProyecto/View/shop/index.php">
-
-                GameZone
-
-            </a>
-
-            <div class="navbar align-self-center d-flex gap-2">
-
-                <a
-                    href="/AvanzadaWebProyecto/View/shop/index.php"
-                    class="btn btn-outline-success">
-
-                    Inicio
-
-                </a>
-
-                <a
-                    href="admin-productos.php"
-                    class="btn btn-outline-primary">
-
-                    Productos
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
-
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/login.css">',
+    ]);
+?>
+<main class="login-page">
     <section class="login-section align-items-start">
 
         <div class="container">
@@ -558,12 +513,6 @@
         </div>
 
     </section>
+</main>
 
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-1.11.0.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/templatemo.js"></script>
-
-</body>
-
-</html>
+<?php MostrarFooter(); ?>

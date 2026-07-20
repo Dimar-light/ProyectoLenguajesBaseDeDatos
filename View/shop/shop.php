@@ -12,8 +12,10 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
 
 $nombreUsuario   = $usuarioActivo['nombre'] ?? null;
 $esAdministrador = $usuarioActivo && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
+$usarLayoutExterno = !$usuarioActivo;
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
 
 $productos           = ConsultarProductosActivosModel();
@@ -21,9 +23,20 @@ $categorias          = ConsultarCategoriasTiendaModel();
 $categoriaFiltro     = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
 $categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
 
-MostrarHeader();
+if ($usarLayoutExterno) {
+    MostrarHeaderExterno([
+        'titulo' => 'GameZone | Tienda',
+        'navActivo' => 'tienda',
+    ]);
+} else {
+    MostrarHeader([
+        'titulo' => 'GameZone | Tienda',
+        'navActivo' => 'tienda',
+    ]);
+}
 ?>
 
+<?php if (!$usarLayoutExterno): ?>
 <!-- Top Nav -->
 <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">
     <div class="container text-light">
@@ -59,6 +72,7 @@ MostrarHeader();
         </form>
     </div>
 </div>
+<?php endif; ?>
 
 <!-- Contenido -->
 <div class="container py-5">
@@ -165,4 +179,10 @@ MostrarHeader();
     </div>
 </div>
 
-<?php MostrarFooter(); ?>
+<?php
+if ($usarLayoutExterno) {
+    MostrarFooterExterno();
+} else {
+    MostrarFooter();
+}
+?>

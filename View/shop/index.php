@@ -1,31 +1,32 @@
 <?php
+session_start();
+
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
 
 $categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
+$usuarioActivo = $_SESSION['usuario'] ?? null;
+$usarLayoutInterno = $usuarioActivo !== null;
 
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
 
-MostrarHeader();
-?>
+if (($_SESSION['usuario']['requiereCambioContrasenna'] ?? 0) == 1) {
+    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    exit;
+}
 
-<!-- Modal -->
-<div class="modal fade bg-white" id="templatemo_search" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="w-100 pt-1 mb-5 text-right">
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form action="" method="get" class="modal-content modal-body border-0 p-0">
-            <div class="input-group mb-2">
-                <input type="text" class="form-control" id="inputModalSearch" name="q"
-                    placeholder="Buscar videojuegos, headsets o controles...">
-                <button type="submit" class="input-group-text bg-success text-light">
-                    <i class="fa fa-fw fa-search text-white"></i>
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
+if ($usarLayoutInterno) {
+    MostrarHeader([
+        'titulo' => 'GameZone | Inicio',
+        'navActivo' => 'inicio',
+    ]);
+} else {
+    MostrarHeaderExterno([
+        'titulo' => 'GameZone | Inicio',
+        'navActivo' => 'inicio',
+    ]);
+}
+?>
 
 
 
@@ -131,19 +132,31 @@ MostrarHeader();
     </div>
     <div class="row">
         <div class="col-12 col-md-4 p-5 mt-3">
-            <a href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>"><img src="/AvanzadaWebProyecto/public/assets/img/category3.jpg" class="rounded-circle img-fluid border"></a>
+            <a href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>"><img
+                    src="/AvanzadaWebProyecto/public/assets/img/category3.jpg"
+                    class="rounded-circle img-fluid border"></a>
             <h5 class="text-center mt-3 mb-3">Videojuegos</h5>
-            <p class="text-center"><a class="btn btn-success" href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>">Ver catalogo</a></p>
+            <p class="text-center"><a class="btn btn-success"
+                    href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>">Ver
+                    catalogo</a></p>
         </div>
         <div class="col-12 col-md-4 p-5 mt-3">
-            <a href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>"><img src="/AvanzadaWebProyecto/public/assets/img/category2.jpg" class="rounded-circle img-fluid border"></a>
+            <a href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>"><img
+                    src="/AvanzadaWebProyecto/public/assets/img/category2.jpg"
+                    class="rounded-circle img-fluid border"></a>
             <h2 class="h5 text-center mt-3 mb-3">Accesorios</h2>
-            <p class="text-center"><a class="btn btn-success" href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>">Ver catalogo</a></p>
+            <p class="text-center"><a class="btn btn-success"
+                    href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>">Ver
+                    catalogo</a></p>
         </div>
         <div class="col-12 col-md-4 p-5 mt-3">
-            <a href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>"><img src="/AvanzadaWebProyecto/public/assets/img/category1.jpg" class="rounded-circle img-fluid border"></a>
+            <a href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>"><img
+                    src="/AvanzadaWebProyecto/public/assets/img/category1.jpg"
+                    class="rounded-circle img-fluid border"></a>
             <h2 class="h5 text-center mt-3 mb-3">Consolas</h2>
-            <p class="text-center"><a class="btn btn-success" href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>">Ver catalogo</a></p>
+            <p class="text-center"><a class="btn btn-success"
+                    href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>">Ver
+                    catalogo</a></p>
         </div>
     </div>
 </section>
@@ -166,7 +179,8 @@ MostrarHeader();
             <div class="col-12 col-md-4 mb-4">
                 <div class="card h-100">
                     <a href="shop-single.php">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_01.jpg" class="card-img-top" alt="...">
+                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_01.jpg" class="card-img-top"
+                            alt="...">
                     </a>
                     <div class="card-body">
                         <ul class="list-unstyled d-flex justify-content-between">
@@ -192,7 +206,8 @@ MostrarHeader();
             <div class="col-12 col-md-4 mb-4">
                 <div class="card h-100">
                     <a href="shop-single.php">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_02.jpg" class="card-img-top" alt="...">
+                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_02.jpg" class="card-img-top"
+                            alt="...">
                     </a>
                     <div class="card-body">
                         <ul class="list-unstyled d-flex justify-content-between">
@@ -217,7 +232,8 @@ MostrarHeader();
             <div class="col-12 col-md-4 mb-4">
                 <div class="card h-100">
                     <a href="shop-single.php">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_03.jpg" class="card-img-top" alt="...">
+                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_03.jpg" class="card-img-top"
+                            alt="...">
                     </a>
                     <div class="card-body">
                         <ul class="list-unstyled d-flex justify-content-between">
@@ -245,6 +261,9 @@ MostrarHeader();
 <!-- End Featured Product -->
 
 <?php
-
-MostrarFooter();
+if ($usarLayoutInterno) {
+    MostrarFooter();
+} else {
+    MostrarFooterExterno();
+}
 ?>

@@ -3,59 +3,72 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-function MostrarHeader()
+function MostrarHeader(array $opciones = [])
 {
     $usuarioActivo  = $_SESSION['usuario'] ?? null;
     $usuarioLogueado = $usuarioActivo !== null;
     $esAdmin        = $usuarioLogueado && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
     $nombreUsuario  = $usuarioActivo['nombre'] ?? '';
+    $titulo         = $opciones['titulo'] ?? 'GameZone | Videojuegos y Periféricos';
+    $navActivo      = $opciones['navActivo'] ?? '';
+    $extraHead      = $opciones['extraHead'] ?? '';
     ?>
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-        <title>GameZone | Videojuegos y Periféricos</title>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-        <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
-        <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
-    </head>
-    <body>
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title><?php echo htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'); ?></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
+    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
+    <?php echo $extraHead; ?>
+</head>
+
+<body>
 
     <nav class="navbar navbar-expand-lg navbar-light shadow">
         <div class="container d-flex justify-content-between align-items-center">
             <a class="navbar-brand text-success logo h1 align-self-center"
-               href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
+                href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
 
-            <button class="navbar-toggler border-0" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#nav_principal">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav_principal">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="align-self-center collapse navbar-collapse flex-fill d-lg-flex justify-content-lg-between"
-                 id="nav_principal">
+                id="nav_principal">
                 <div class="flex-fill">
-                    <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto">
+                    <ul class="nav navbar-nav d-flex justify-content-around mx-lg-auto">
                         <li class="nav-item">
-                            <a class="nav-link" href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a>
+                            <a class="nav-link <?php echo $navActivo === 'inicio' ? 'active' : ''; ?>"
+                                href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a>
+                            <a class="nav-link <?php echo $navActivo === 'tienda' ? 'active' : ''; ?>"
+                                href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo $navActivo === 'contacto' ? 'active' : ''; ?>"
+                                href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a>
                         </li>
                         <?php if ($esAdmin): ?>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/admin-productos.php">Productos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/admin-usuarios.php">Usuarios</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/inventario.php">Inventario</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="/AvanzadaWebProyecto/View/admin/historial-ventas.php">Ventas</a>
-                            </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo $navActivo === 'admin-productos' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/admin-productos.php">Productos</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo $navActivo === 'admin-usuarios' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/admin-usuarios.php">Usuarios</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo $navActivo === 'inventario' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/inventario.php">Inventario</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo $navActivo === 'ventas' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/historial-ventas.php">Ventas</a>
+                        </li>
                         <?php endif; ?>
                     </ul>
                 </div>
@@ -69,27 +82,27 @@ function MostrarHeader()
                             }
                         }
                     ?>
-                        <a href="/AvanzadaWebProyecto/View/shop/carrito.php"
-                           class="btn btn-outline-success btn-sm position-relative me-1">
-                            <i class="fas fa-shopping-cart"></i>
-                            <?php if ($cantidadCarrito > 0): ?>
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                    <?php echo $cantidadCarrito; ?>
-                                </span>
-                            <?php endif; ?>
-                        </a>
+                    <a href="/AvanzadaWebProyecto/View/shop/carrito.php"
+                        class="btn btn-outline-success btn-sm position-relative me-1">
+                        <i class="fas fa-shopping-cart"></i>
+                        <?php if ($cantidadCarrito > 0): ?>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            <?php echo $cantidadCarrito; ?>
+                        </span>
+                        <?php endif; ?>
+                    </a>
                     <?php endif; ?>
                     <?php if ($usuarioLogueado): ?>
-                        <span class="navbar-text me-2 small">
-                            ¡Hola, <?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?>!
-                        </span>
-                        <a href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php"
-                           class="btn btn-outline-danger btn-sm">Salir</a>
+                    <span class="navbar-text me-2 small">
+                        ¡Hola, <?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?>!
+                    </span>
+                    <a href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php"
+                        class="btn btn-outline-danger btn-sm">Salir</a>
                     <?php else: ?>
-                        <a href="/AvanzadaWebProyecto/View/auth/login.php"
-                           class="btn btn-outline-success btn-sm">Iniciar sesión</a>
-                        <a href="/AvanzadaWebProyecto/View/auth/register.php"
-                           class="btn btn-outline-secondary btn-sm">Registrarse</a>
+                    <a href="/AvanzadaWebProyecto/View/auth/login.php" class="btn btn-outline-success btn-sm">Iniciar
+                        sesión</a>
+                    <a href="/AvanzadaWebProyecto/View/auth/register.php"
+                        class="btn btn-outline-secondary btn-sm">Registrarse</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -98,7 +111,7 @@ function MostrarHeader()
     <?php
 }
 
-function MostrarFooter()
+function MostrarFooter(string $extraScripts = '')
 {
     ?>
     <footer class="bg-dark" id="tempaltemo_footer">
@@ -119,18 +132,25 @@ function MostrarFooter()
                 <div class="col-md-4 pt-5">
                     <h2 class="h2 text-light border-bottom pb-3 border-light">Productos</h2>
                     <ul class="list-unstyled text-light footer-link-list">
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=1">Videojuegos</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=2">Accesorios</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=3">Consolas</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=4">Merchandising</a></li>
+                        <li><a class="text-decoration-none"
+                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=1">Videojuegos</a></li>
+                        <li><a class="text-decoration-none"
+                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=2">Accesorios</a></li>
+                        <li><a class="text-decoration-none"
+                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=3">Consolas</a></li>
+                        <li><a class="text-decoration-none"
+                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=4">Merchandising</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4 pt-5">
                     <h2 class="h2 text-light border-bottom pb-3 border-light">Información</h2>
                     <ul class="list-unstyled text-light footer-link-list">
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a></li>
+                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a>
+                        </li>
+                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a>
+                        </li>
+                        <li><a class="text-decoration-none"
+                                href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a></li>
                     </ul>
                 </div>
             </div>
@@ -145,7 +165,8 @@ function MostrarFooter()
                                 <i class="fab fa-facebook-f fa-lg fa-fw"></i></a>
                         </li>
                         <li class="list-inline-item border border-light rounded-circle text-center">
-                            <a class="text-light text-decoration-none" href="https://www.instagram.com/" target="_blank">
+                            <a class="text-light text-decoration-none" href="https://www.instagram.com/"
+                                target="_blank">
                                 <i class="fab fa-instagram fa-lg fa-fw"></i></a>
                         </li>
                         <li class="list-inline-item border border-light rounded-circle text-center">
@@ -157,7 +178,7 @@ function MostrarFooter()
                 <div class="col-auto">
                     <div class="input-group mb-2">
                         <input type="text" class="form-control bg-dark border-light text-light"
-                               placeholder="Correo electrónico">
+                            placeholder="Correo electrónico">
                         <div class="input-group-text btn-success text-light">Suscribirme</div>
                     </div>
                 </div>
@@ -174,8 +195,10 @@ function MostrarFooter()
     <script src="/AvanzadaWebProyecto/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
     <script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
     <script src="/AvanzadaWebProyecto/public/assets/js/templatemo.js"></script>
-    </body>
-    </html>
-    <?php
+    <?php echo $extraScripts; ?>
+</body>
+
+</html>
+<?php
 }
 ?>

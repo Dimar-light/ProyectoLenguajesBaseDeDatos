@@ -9,8 +9,11 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
 }
 
 $nombreUsuario = $usuarioActivo['nombre'] ?? null;
+$usarLayoutInterno = $usuarioActivo !== null;
 
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
 
 $categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
 
@@ -37,24 +40,26 @@ $relacionados = array_filter(
               && (int)$p['cons_producto'] !== $consProducto
 );
 $relacionados = array_slice($relacionados, 0, 4);
-?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <title>GameZone | <?php echo htmlspecialchars($producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?></title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
-    <link rel="shortcut icon" type="image/x-icon" href="/AvanzadaWebProyecto/public/assets/img/favicon.ico">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
-    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick.min.css">
-    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick-theme.css">
-</head>
-<body>
 
+if ($usarLayoutInterno) {
+    MostrarHeader([
+        'titulo' => 'GameZone | ' . $producto['nombre_producto'],
+        'navActivo' => 'tienda',
+        'extraHead' => '
+    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick.min.css">
+    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick-theme.css">',
+    ]);
+} else {
+    MostrarHeaderExterno([
+        'titulo' => 'GameZone | ' . $producto['nombre_producto'],
+        'navActivo' => 'tienda',
+        'extraHead' => '
+    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick.min.css">
+    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick-theme.css">',
+    ]);
+}
+?>
+<?php if (!$usarLayoutInterno): ?>
 <!-- Top Nav -->
 <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">
     <div class="container text-light">
@@ -102,6 +107,7 @@ $relacionados = array_slice($relacionados, 0, 4);
         </div>
     </div>
 </nav>
+<?php endif; ?>
 
 <!-- Breadcrumb -->
 <div class="container mt-3">
@@ -255,6 +261,7 @@ $relacionados = array_slice($relacionados, 0, 4);
 </section>
 <?php endif; ?>
 
+<?php if (!$usarLayoutInterno): ?>
 <!-- Footer -->
 <footer class="bg-dark" id="tempaltemo_footer">
     <div class="container">
@@ -325,13 +332,15 @@ $relacionados = array_slice($relacionados, 0, 4);
         </div>
     </div>
 </footer>
+<?php endif; ?>
 
-<script src="/AvanzadaWebProyecto/public/assets/js/jquery-1.11.0.min.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/templatemo.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/slick.min.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/shopsingle.js"></script>
+<?php
+$shopSingleScripts = '    <script src="/AvanzadaWebProyecto/public/assets/js/slick.min.js"></script>
+    <script src="/AvanzadaWebProyecto/public/assets/js/shopsingle.js"></script>';
 
-</body>
-</html>
+if ($usarLayoutInterno) {
+    MostrarFooter($shopSingleScripts);
+} else {
+    MostrarFooterExterno($shopSingleScripts);
+}
+?>
