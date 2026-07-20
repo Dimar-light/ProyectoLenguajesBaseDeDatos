@@ -256,7 +256,6 @@
         {
             $conn = OpenDB();
 
-            // Productos activos
             $sql = "CALL spConsultarProductosActivos()";
             $response = $conn -> query($sql);
 
@@ -266,7 +265,6 @@
                 $productos[] = $fila;
             }
 
-            // Limpiar resultados pendientes del stored procedure antes de la siguiente consulta
             while ($conn->more_results() && $conn->next_result()) {
                 $pending = $conn->store_result();
                 if ($pending instanceof mysqli_result) {
@@ -274,7 +272,6 @@
                 }
             }
 
-            // Categorías
             $sql = "CALL spConsultarCategorias()";
             $response = $conn -> query($sql);
 

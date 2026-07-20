@@ -1,21 +1,21 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
- 
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/UtilitarioModel.php';
+
     function ObtenerTodosLosProductosModel()
     {
         try
         {
             $conn = OpenDB();
- 
+
             $sql = "CALL spObtenerTodosLosProductos()";
             $response = $conn->query($sql);
- 
+
             $datos = [];
             while($fila = $response->fetch_assoc())
             {
                 $datos[] = $fila;
             }
- 
+
             CloseDB($conn);
             return $datos;
         }
@@ -25,22 +25,22 @@
             return [];
         }
     }
- 
+
     function ObtenerExistenciaProductoModel($consProducto)
     {
         try
         {
             $conn = OpenDB();
- 
+
             $sql = "CALL spObtenerExistenciaProducto('$consProducto')";
             $response = $conn->query($sql);
- 
+
             $stock = 0;
             if($fila = $response->fetch_assoc())
             {
                 $stock = $fila["existencia"];
             }
- 
+
             CloseDB($conn);
             return $stock;
         }
@@ -50,25 +50,25 @@
             return 0;
         }
     }
- 
+
     function RegistrarMovimientoInventarioModel($consProducto, $cantidad, $tipoMovimiento, $observaciones)
     {
         try
         {
             $conn = OpenDB();
- 
+
             $tipoMovimiento = $conn->real_escape_string($tipoMovimiento);
             $observaciones  = $conn->real_escape_string($observaciones);
- 
+
             $sql = "CALL spRegistrarMovimientoInventario(
                         '$consProducto',
                         '$cantidad',
                         '$tipoMovimiento',
                         '$observaciones'
                     )";
- 
+
             $response = $conn->query($sql);
- 
+
             CloseDB($conn);
             return $response;
         }
@@ -78,28 +78,28 @@
             return false;
         }
     }
- 
+
     function CrearEncabezadoVentaModel($consecutivoUsuario, $montoVentaBrut, $impuestoVentaTot, $montoVentaNet)
     {
         try
         {
             $conn = OpenDB();
- 
+
             $sql = "CALL spCrearEncabezadoVenta(
                         '$consecutivoUsuario',
                         '$montoVentaBrut',
                         '$impuestoVentaTot',
                         '$montoVentaNet'
                     )";
- 
+
             $response = $conn->query($sql);
- 
+
             $consVenta = null;
             if($fila = $response->fetch_assoc())
             {
                 $consVenta = $fila["cons_venta"];
             }
- 
+
             CloseDB($conn);
             return $consVenta;
         }
@@ -109,13 +109,13 @@
             return null;
         }
     }
- 
+
     function ProcesarLineaVentaInventarioModel($consVenta, $consProducto, $cantidad, $montoLinea, $impuestoLinea, $montoNetoLinea)
     {
         try
         {
             $conn = OpenDB();
- 
+
             $sql = "CALL spProcesarLineaVentaInventario(
                         '$consVenta',
                         '$consProducto',
@@ -124,9 +124,9 @@
                         '$impuestoLinea',
                         '$montoNetoLinea'
                     )";
- 
+
             $response = $conn->query($sql);
- 
+
             CloseDB($conn);
             return $response;
         }
@@ -134,6 +134,118 @@
         {
             AddError($e, 'ProcesarLineaVentaInventarioModel');
             return false;
+        }
+    }
+    function ProcesarCompraCompletaModel($consecutivoUsuario, array $productosEnCarrito)
+    {
+        try
+        {
+            $conn = OpenDB();
+
+            // 1. Validar stock de todos los productos con la misma conexión
+            foreach ($productosEnCarrito as $item)
+            {
+                $sql = "CALL spObtenerExistenciaProducto('" . (int)$item['cons_producto'] . "')";
+                $response = $conn->query($sql);
+
+                $stockActual = 0;
+                if($fila = $response->fetch_assoc())
+                {
+                    $stockActual = $fila["existencia"];
+                }
+                while ($conn->more_results() && $conn->next_result()) {
+                    $pending = $conn->store_result();
+                    if ($pending instanceof mysqli_result) { $pending->free(); }
+                }
+
+                if ($item['cantidad'] > $stockActual)
+                {
+                    CloseDB($conn);
+                    return [
+                        'exito'   => false,
+                        'mensaje' => "No hay stock suficiente para: " . $item['nombre_producto'] . ". Disponible: " . $stockActual,
+                    ];
+                }
+            }
+
+            // 2. Calcular totales
+            $montoVentaBrut   = 0;
+            $impuestoVentaTot = 0;
+            $montoVentaNet    = 0;
+
+            foreach ($productosEnCarrito as $item)
+            {
+                $monto    = $item['precio'] * $item['cantidad'];
+                $impuesto = $monto * 0.13;
+                $neto     = $monto + $impuesto;
+
+                $montoVentaBrut   += $monto;
+                $impuestoVentaTot += $impuesto;
+                $montoVentaNet    += $neto;
+            }
+
+            // 3. Crear encabezado de venta
+            $sql = "CALL spCrearEncabezadoVenta(
+                        '$consecutivoUsuario',
+                        '$montoVentaBrut',
+                        '$impuestoVentaTot',
+                        '$montoVentaNet'
+                    )";
+            $response = $conn->query($sql);
+
+            $consVenta = null;
+            if($fila = $response->fetch_assoc())
+            {
+                $consVenta = $fila["cons_venta"];
+            }
+            while ($conn->more_results() && $conn->next_result()) {
+                $pending = $conn->store_result();
+                if ($pending instanceof mysqli_result) { $pending->free(); }
+            }
+
+            if (!$consVenta)
+            {
+                CloseDB($conn);
+                return ['exito' => false, 'mensaje' => 'No se pudo crear la venta. Intente de nuevo.'];
+            }
+
+            // 4. Procesar cada línea con la misma conexión
+            foreach ($productosEnCarrito as $item)
+            {
+                $monto    = $item['precio'] * $item['cantidad'];
+                $impuesto = $monto * 0.13;
+                $neto     = $monto + $impuesto;
+
+                $sql = "CALL spProcesarLineaVentaInventario(
+                            '$consVenta',
+                            '" . (int)$item['cons_producto'] . "',
+                            '" . (int)$item['cantidad'] . "',
+                            '$monto',
+                            '$impuesto',
+                            '$neto'
+                        )";
+                $response = $conn->query($sql);
+
+                while ($conn->more_results() && $conn->next_result()) {
+                    $pending = $conn->store_result();
+                    if ($pending instanceof mysqli_result) { $pending->free(); }
+                }
+
+                if (!$response)
+                {
+                    CloseDB($conn);
+                    return ['exito' => false, 'mensaje' => 'Error al procesar: ' . $item['nombre_producto']];
+                }
+            }
+
+            CloseDB($conn);
+            return ['exito' => true, 'cons_venta' => $consVenta];
+        }
+        catch(Exception $e)
+        {
+            if (isset($conn)) { CloseDB($conn); }
+            AddError($e, 'ProcesarCompraCompletaModel');
+            return ['exito' => false, 'mensaje' => 'Error inesperado al procesar la compra.'];
         }
     }
 ?>
