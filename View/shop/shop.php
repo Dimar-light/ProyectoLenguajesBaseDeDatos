@@ -12,32 +12,18 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
 
 $nombreUsuario   = $usuarioActivo['nombre'] ?? null;
 $esAdministrador = $usuarioActivo && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
-$usarLayoutExterno = !$usuarioActivo;
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
 
-$productos           = ConsultarProductosActivosModel();
-$categorias          = ConsultarCategoriasTiendaModel();
+$catalogo            = ConsultarCatalogoTiendaModel();
+$productos           = $catalogo['productos'];
+$categorias          = $catalogo['categorias'];
 $categoriaFiltro     = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
-$categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
 
-if ($usarLayoutExterno) {
-    MostrarHeaderExterno([
-        'titulo' => 'GameZone | Tienda',
-        'navActivo' => 'tienda',
-    ]);
-} else {
-    MostrarHeader([
-        'titulo' => 'GameZone | Tienda',
-        'navActivo' => 'tienda',
-    ]);
-}
+MostrarHeader();
 ?>
 
-<?php if (!$usarLayoutExterno): ?>
-<!-- Top Nav -->
 <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">
     <div class="container text-light">
         <div class="w-100 d-flex justify-content-between">
@@ -56,7 +42,6 @@ if ($usarLayoutExterno) {
     </div>
 </nav>
 
-<!-- Modal búsqueda -->
 <div class="modal fade bg-white" id="templatemo_search" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="w-100 pt-1 mb-5 text-right">
@@ -72,13 +57,10 @@ if ($usarLayoutExterno) {
         </form>
     </div>
 </div>
-<?php endif; ?>
 
-<!-- Contenido -->
 <div class="container py-5">
     <div class="row">
 
-        <!-- Sidebar categorías -->
         <div class="col-lg-3">
             <h1 class="h2 pb-4">Categorías</h1>
             <ul class="list-unstyled templatemo-accordion">
@@ -97,7 +79,6 @@ if ($usarLayoutExterno) {
             </ul>
         </div>
 
-        <!-- Grid productos -->
         <div class="col-lg-9">
             <div class="row mb-3 align-items-center">
                 <div class="col">
@@ -179,10 +160,4 @@ if ($usarLayoutExterno) {
     </div>
 </div>
 
-<?php
-if ($usarLayoutExterno) {
-    MostrarFooterExterno();
-} else {
-    MostrarFooter();
-}
-?>
+<?php MostrarFooter(); ?>

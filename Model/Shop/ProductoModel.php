@@ -250,6 +250,57 @@
         }
     }
 
+    function ConsultarCatalogoTiendaModel(): array
+    {
+        try
+        {
+            $conn = OpenDB();
+
+            // Productos activos
+            $sql = "CALL spConsultarProductosActivos()";
+            $response = $conn -> query($sql);
+
+            $productos = [];
+            while($fila = $response -> fetch_assoc())
+            {
+                $productos[] = $fila;
+            }
+
+            // Limpiar resultados pendientes del stored procedure antes de la siguiente consulta
+            while ($conn->more_results() && $conn->next_result()) {
+                $pending = $conn->store_result();
+                if ($pending instanceof mysqli_result) {
+                    $pending->free();
+                }
+            }
+
+            // Categorías
+            $sql = "CALL spConsultarCategorias()";
+            $response = $conn -> query($sql);
+
+            $categorias = [];
+            while($fila = $response -> fetch_assoc())
+            {
+                $fila['nombre_categoria'] = NormalizarNombreCategoriaTienda(
+                    (string) ($fila['nombre_categoria'] ?? '')
+                );
+                $categorias[] = $fila;
+            }
+
+            CloseDB($conn);
+
+            return [
+                'productos'  => $productos,
+                'categorias' => $categorias,
+            ];
+        }
+        catch(Exception $e)
+        {
+            AddError($e, 'ConsultarCatalogoTiendaModel');
+            return ['productos' => [], 'categorias' => []];
+        }
+    }
+
     function NormalizarNombreCategoriaTienda(string $nombreCategoria): string
     {
         $nombreOriginal = trim($nombreCategoria);
@@ -283,9 +334,9 @@
         return $categorias;
     }
 
-    function ConsultarMapaCategoriasTiendaModel(): array
+    function ConsultarMapaCategoriasTiendaModel(?array $categoriasYaConsultadas = null): array
     {
-        $categorias = ConsultarCategoriasTiendaModel();
+        $categorias = $categoriasYaConsultadas ?? ConsultarCategoriasTiendaModel();
         $mapa = [];
 
         foreach ($categorias as $categoria) {
