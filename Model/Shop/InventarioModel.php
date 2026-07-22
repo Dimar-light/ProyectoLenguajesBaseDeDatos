@@ -1,5 +1,5 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/UtilitarioModel.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
 
     function ObtenerTodosLosProductosModel()
     {
