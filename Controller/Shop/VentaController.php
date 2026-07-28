@@ -22,8 +22,10 @@ if (!isset($_SESSION['carrito']) || empty($_SESSION['carrito'])) {
 }
 
 $consecutivoUsuario = $_SESSION['usuario']['consecutivo'];
+$correoUsuario       = $_SESSION['usuario']['correoElectronico'];
+$nombreUsuario       = $_SESSION['usuario']['nombre'];
 
-$resultado = ProcesarCompraCompletaModel($consecutivoUsuario, $_SESSION['carrito']);
+$resultado = ProcesarCompraCompletaModel($consecutivoUsuario, $correoUsuario, $nombreUsuario, $_SESSION['carrito']);
 
 if (!$resultado['exito'])
 {

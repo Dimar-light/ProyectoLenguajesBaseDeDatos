@@ -136,7 +136,9 @@
             return false;
         }
     }
-    function ProcesarCompraCompletaModel($consecutivoUsuario, array $productosEnCarrito)
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/EmailService.php';
+
+    function ProcesarCompraCompletaModel($consecutivoUsuario, $correoUsuario, $nombreUsuario, array $productosEnCarrito)
     {
         try
         {
@@ -172,6 +174,7 @@
             $montoVentaBrut   = 0;
             $impuestoVentaTot = 0;
             $montoVentaNet    = 0;
+            $lineasVenta      = [];
 
             foreach ($productosEnCarrito as $item)
             {
@@ -182,6 +185,14 @@
                 $montoVentaBrut   += $monto;
                 $impuestoVentaTot += $impuesto;
                 $montoVentaNet    += $neto;
+
+                $lineasVenta[] = [
+                    'nombre_producto'  => $item['nombre_producto'],
+                    'cantidad'         => $item['cantidad'],
+                    'monto_linea'      => $monto,
+                    'impuesto_linea'   => $impuesto,
+                    'monto_neto_linea' => $neto,
+                ];
             }
 
             // 3. Crear encabezado de venta
@@ -239,6 +250,18 @@
             }
 
             CloseDB($conn);
+
+            // 5. Generar y enviar el comprobante de pago por correo (HU07)
+            enviarComprobanteCompra(
+                $correoUsuario,
+                $nombreUsuario,
+                (int)$consVenta,
+                $lineasVenta,
+                $montoVentaBrut,
+                $impuestoVentaTot,
+                $montoVentaNet
+            );
+
             return ['exito' => true, 'cons_venta' => $consVenta];
         }
         catch(Exception $e)
