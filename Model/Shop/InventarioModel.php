@@ -26,6 +26,51 @@
         }
     }
 
+    function ObtenerProductosStockCriticoModel()
+    {
+        $productos = ObtenerTodosLosProductosModel();
+
+        $productosCriticos = array_filter(
+            $productos,
+            function($producto)
+            {
+                $existencia = (int)($producto['existencia'] ?? 0);
+                $existenciaMin = (int)($producto['existenciaMin'] ?? 0);
+                $estado = trim((string)($producto['estado'] ?? ''));
+
+                return $estado === 'Activo'
+                    && $existencia <= $existenciaMin;
+            }
+        );
+
+        usort(
+            $productosCriticos,
+            function($productoA, $productoB)
+            {
+                $faltanteA = ((int)$productoA['existenciaMin'] + 1) - (int)$productoA['existencia'];
+                $faltanteB = ((int)$productoB['existenciaMin'] + 1) - (int)$productoB['existencia'];
+
+                if($faltanteA === $faltanteB)
+                {
+                    return strcmp($productoA['nombre_producto'], $productoB['nombre_producto']);
+                }
+
+                return $faltanteB <=> $faltanteA;
+            }
+        );
+
+        foreach($productosCriticos as &$productoCritico)
+        {
+            $productoCritico['reposicion_sugerida'] = max(
+                ((int)$productoCritico['existenciaMin'] + 1) - (int)$productoCritico['existencia'],
+                1
+            );
+        }
+        unset($productoCritico);
+
+        return $productosCriticos;
+    }
+
     function ObtenerExistenciaProductoModel($consProducto)
     {
         try

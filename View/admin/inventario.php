@@ -12,6 +12,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/Layo
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/InventarioModel.php';
 
 $listaProductos = ObtenerTodosLosProductosModel();
+$productosCriticos = ObtenerProductosStockCriticoModel();
 
 MostrarHeader();
 ?>
@@ -29,6 +30,55 @@ MostrarHeader();
         unset($_SESSION['error_inventario']); ?>
         </div>
     <?php endif; ?>
+
+    <div class="card mb-4 shadow-sm border-danger">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+            <strong>Reporte de stock critico</strong>
+            <span class="badge bg-light text-danger"><?php echo count($productosCriticos); ?> articulo(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <?php if (count($productosCriticos) === 0): ?>
+                <div class="p-4 text-center text-muted">
+                    No hay productos activos por debajo o iguales al stock minimo configurado.
+                </div>
+            <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Producto</th>
+                                <th>Tipo</th>
+                                <th>Categoria</th>
+                                <th class="text-center">Stock actual</th>
+                                <th class="text-center">Stock minimo</th>
+                                <th class="text-center">Reposicion sugerida</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($productosCriticos as $productoCritico): ?>
+                                <tr>
+                                    <td><?php echo (int)$productoCritico['cons_producto']; ?></td>
+                                    <td><?php echo htmlspecialchars($productoCritico['nombre_producto']); ?></td>
+                                    <td><?php echo htmlspecialchars($productoCritico['tipo_producto'] ?? 'Sin clasificar'); ?></td>
+                                    <td><?php echo htmlspecialchars($productoCritico['nombre_categoria']); ?></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-danger"><?php echo (int)$productoCritico['existencia']; ?></span>
+                                    </td>
+                                    <td class="text-center"><?php echo (int)$productoCritico['existenciaMin']; ?></td>
+                                    <td class="text-center fw-bold">
+                                        <?php echo isset($productoCritico['reposicion_sugerida'])
+                                            ? (int)$productoCritico['reposicion_sugerida']
+                                            : max(((int)$productoCritico['existenciaMin'] + 1) - (int)$productoCritico['existencia'], 1); ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
 
     <!-- Formulario para Registrar Entradas y Salidas -->
     <div class="card mb-4 shadow-sm">
