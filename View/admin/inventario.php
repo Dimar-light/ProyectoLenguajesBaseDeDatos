@@ -31,6 +31,7 @@ MostrarHeader();
         </div>
     <?php endif; ?>
 
+    <!-- Reporte de Stock Crítico -->
     <div class="card mb-4 shadow-sm border-danger">
         <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
             <strong>Reporte de stock critico</strong>
@@ -92,8 +93,7 @@ MostrarHeader();
                             <option value="">-- Seleccione un artículo --</option>
                             <?php foreach ($listaProductos as $prod): ?>
                                 <option value="<?php echo $prod['cons_producto']; ?>">
-                                    <?php echo $prod['nombre_producto']; ?> (Stock actual:
-                                    <?php echo $prod['existencia']; ?>)
+                                    <?php echo $prod['nombre_producto']; ?> (Stock actual: <?php echo $prod['existencia']; ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -111,8 +111,7 @@ MostrarHeader();
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Observaciones / Notas</label>
-                        <input type="text" name="observaciones" class="form-control" placeholder="Ej: Ajuste por rotura"
-                            required>
+                        <input type="text" name="observaciones" class="form-control" placeholder="Ej: Ajuste por rotura" required>
                     </div>
                 </div>
                 <button type="submit" name="btnRegistrarMovimiento" class="btn btn-primary mt-3">Guardar Movimiento</button>
@@ -120,35 +119,75 @@ MostrarHeader();
         </div>
     </div>
 
-    <!-- Tabla Informativa de existencias -->
-    <div class="card shadow-sm">
-        <div class="card-header bg-secondary text-white"><strong>Criterio: Cantidad Disponible por Producto</strong>
+    <!-- Tabla Informativa de existencias con Buscador Dinámico (HU 09) -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <strong><i class="fa fa-search"></i> Consulta Dinámica de Existencias (HU 09)</strong>
+            <span class="badge bg-dark"><?php echo count($listaProductos); ?> Productos</span>
+        </div>
+        <div class="card-body border-bottom bg-light">
+            <!-- BUSCADOR DINÁMICO EN TIEMPO REAL -->
+            <div class="row g-2">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa fa-search"></i></span>
+                        <input type="text" id="inputBuscarInventario" class="form-control" placeholder="Buscar por producto, categoría, plataforma, specs...">
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-outline-secondary w-100" onclick="document.getElementById('inputBuscarInventario').value=''; filtrarTabla();">
+                        Limpiar Búsqueda
+                    </button>
+                </div>
+            </div>
         </div>
         <div class="table-responsive">
-            <table class="table table-striped align-middle mb-0">
+            <table class="table table-striped align-middle mb-0" id="tablaInventario">
                 <thead class="table-dark">
                     <tr>
                         <th>ID</th>
                         <th>Producto</th>
                         <th>Categoría</th>
-                        <th class="text-center">Existencia Min</th>
-                        <th class="text-center">Existencia Disponible</th>
-                        <th class="text-center">Existencia Max</th>
+                        <th>Atributos / Detalles (HU 09)</th>
+                        <th class="text-center">Min</th>
+                        <th class="text-center">Disponible</th>
+                        <th class="text-center">Max</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($listaProductos as $prod): ?>
-                        <tr>
+                        <tr class="fila-producto">
                             <td><?php echo $prod['cons_producto']; ?></td>
-                            <td><?php echo $prod['nombre_producto']; ?></td>
-                            <td><?php echo $prod['nombre_categoria']; ?></td>
+                            <td class="fw-bold"><?php echo htmlspecialchars($prod['nombre_producto']); ?></td>
+                            <td><span class="badge bg-outline-secondary text-dark border"><?php echo htmlspecialchars($prod['nombre_categoria']); ?></span></td>
+                            
+                            <!-- ATRIBUTOS INTELIGENTES SEGÚN EL TIPO DE PRODUCTO -->
+                            <td>
+                                <?php 
+                                    $categoriaLower = strtolower($prod['nombre_categoria'] ?? '');
+                                    // Si es videojuego
+                                    if (strpos($categoriaLower, 'juego') !== false || strpos($categoriaLower, 'videojuego') !== false): 
+                                ?>
+                                    <small class="d-block text-muted">
+                                        <strong>Plataforma:</strong> <?php echo htmlspecialchars($prod['plataforma'] ?? 'Multiplataforma'); ?><br>
+                                        <strong>Género:</strong> <?php echo htmlspecialchars($prod['genero'] ?? 'General'); ?><br>
+                                        <strong>Clasificación:</strong> <?php echo htmlspecialchars($prod['clasificacion'] ?? 'TP'); ?>
+                                    </small>
+                                <?php else: ?>
+                                    <!-- Si es Hardware, Consola o Accesorio -->
+                                    <small class="d-block text-muted">
+                                        <strong>Subcategoría:</strong> <?php echo htmlspecialchars($prod['subcategoria'] ?? $prod['nombre_categoria']); ?><br>
+                                        <strong>Specs:</strong> <?php echo htmlspecialchars($prod['especificaciones'] ?? 'N/A'); ?>
+                                    </small>
+                                <?php endif; ?>
+                            </td>
+
                             <td class="text-center"><?php echo $prod['existenciaMin']; ?></td>
                             <td class="text-center fw-bold">
                                 <?php if ($prod['existencia'] <= $prod['existenciaMin']): ?>
                                     <span class="badge bg-danger"><?php echo $prod['existencia']; ?> (Faltante)</span>
                                 <?php elseif ($prod['existencia'] >= $prod['existenciaMax']): ?>
-                                    <span class="badge bg-warning text-dark"><?php echo $prod['existencia']; ?> (Sobre
-                                        stock)</span>
+                                    <span class="badge bg-warning text-dark"><?php echo $prod['existencia']; ?> (Sobre stock)</span>
                                 <?php else: ?>
                                     <span class="badge bg-success"><?php echo $prod['existencia']; ?></span>
                                 <?php endif; ?>
@@ -162,7 +201,26 @@ MostrarHeader();
     </div>
 </div>
 
-<?php
+<!-- JAVASCRIPT PARA FILTRADO EN TIEMPO REAL (CONSULTA DINÁMICA) -->
+<script>
+function filtrarTabla() {
+    let input = document.getElementById("inputBuscarInventario");
+    let filter = input.value.toLowerCase();
+    let rows = document.querySelectorAll("#tablaInventario tbody tr.fila-producto");
 
+    rows.forEach(function(row) {
+        let text = row.textContent.toLowerCase();
+        if (text.indexOf(filter) > -1) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+
+document.getElementById("inputBuscarInventario").addEventListener("keyup", filtrarTabla);
+</script>
+
+<?php
 MostrarFooter();
 ?>
