@@ -1211,3 +1211,102 @@ DELIMITER ;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-07-22 12:23:18
+
+-- -----------------------------------------------------
+-- HU 08: Consulta de ventas detalladas de la tienda
+-- -----------------------------------------------------
+
+DROP PROCEDURE IF EXISTS spConsultarClientesConVentas;
+
+DELIMITER ;;
+
+CREATE PROCEDURE spConsultarClientesConVentas()
+BEGIN
+
+    SELECT DISTINCT
+        U.consecutivo,
+        U.nombre,
+        U.correoElectronico
+    FROM usuario U
+    INNER JOIN venta_enc VE
+        ON VE.consecutivo = U.consecutivo
+    ORDER BY U.nombre ASC;
+
+END ;;
+
+DELIMITER ;
+
+
+DROP PROCEDURE IF EXISTS spConsultarProductosVendidos;
+
+DELIMITER ;;
+
+CREATE PROCEDURE spConsultarProductosVendidos()
+BEGIN
+
+    SELECT DISTINCT
+        P.cons_producto,
+        P.nombre_producto
+    FROM producto P
+    INNER JOIN venta_det VD
+        ON VD.cons_producto = P.cons_producto
+    ORDER BY P.nombre_producto ASC;
+
+END ;;
+
+DELIMITER ;
+
+
+DROP PROCEDURE IF EXISTS spConsultarVentasDetalladas;
+
+DELIMITER ;;
+
+CREATE PROCEDURE spConsultarVentasDetalladas(
+    pFechaInicio DATE,
+    pFechaFin DATE,
+    pConsecutivoCliente INT,
+    pConsProducto INT
+)
+BEGIN
+
+    SELECT
+        VE.cons_venta,
+        VE.fec_venta,
+        U.consecutivo AS consecutivo_cliente,
+        U.nombre AS nombre_cliente,
+        U.correoElectronico AS correo_cliente,
+        P.cons_producto,
+        P.nombre_producto,
+        VD.cantidad,
+        VD.monto_linea,
+        VD.impuesto_linea,
+        VD.monto_neto_linea,
+        VE.monto_venta_brut,
+        VE.impuesto_venta_tot,
+        VE.monto_venta_net
+    FROM venta_enc VE
+    INNER JOIN usuario U
+        ON U.consecutivo = VE.consecutivo
+    INNER JOIN venta_det VD
+        ON VD.cons_venta = VE.cons_venta
+    INNER JOIN producto P
+        ON P.cons_producto = VD.cons_producto
+    WHERE
+        (pFechaInicio IS NULL OR VE.fec_venta >= pFechaInicio)
+        AND (pFechaFin IS NULL OR VE.fec_venta <= pFechaFin)
+        AND (
+            pConsecutivoCliente = 0
+            OR U.consecutivo = pConsecutivoCliente
+        )
+        AND (
+            pConsProducto = 0
+            OR P.cons_producto = pConsProducto
+        )
+    ORDER BY
+        VE.fec_venta DESC,
+        VE.cons_venta DESC,
+        P.nombre_producto ASC;
+
+END ;;
+
+DELIMITER ;
