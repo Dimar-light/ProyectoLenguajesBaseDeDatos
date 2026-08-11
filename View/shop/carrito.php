@@ -34,9 +34,12 @@ foreach ($carrito as $item) {
     $montoVentaNet    += $neto;
 }
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
-MostrarHeader();
+MostrarHeader([
+    'titulo' => 'GameZone | Mi Carrito',
+    'navActivo' => 'tienda',
+]);
 ?>
 
 <!-- Top Nav -->

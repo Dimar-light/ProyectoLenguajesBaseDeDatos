@@ -14,14 +14,17 @@ $nombreUsuario   = $usuarioActivo['nombre'] ?? null;
 $esAdministrador = $usuarioActivo && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
 
-$catalogo            = ConsultarCatalogoTiendaModel();
+$catalogo            = ObtenerCatalogoTienda();
 $productos           = $catalogo['productos'];
 $categorias          = $catalogo['categorias'];
 $categoriaFiltro     = isset($_GET['categoria']) ? (int)$_GET['categoria'] : 0;
 
-MostrarHeader();
+MostrarHeader([
+    'titulo' => 'GameZone | Catálogo',
+    'navActivo' => 'tienda',
+]);
 ?>
 
 <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">

@@ -260,22 +260,7 @@ if ($usarLayoutInterno) {
 $contactMapScripts = <<<'HTML'
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script>
-    const gameZoneCoords = [9.932542, -84.079578];
-    const gameZoneMap = L.map('gamezone-map').setView(gameZoneCoords, 14);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(gameZoneMap);
-
-    L.marker(gameZoneCoords)
-        .addTo(gameZoneMap)
-        .bindPopup('<strong>GameZone</strong><br>San José, Costa Rica')
-        .openPopup();
-
-    gameZoneMap.scrollWheelZoom.disable();
-    </script>
+    <script src="/AvanzadaWebProyecto/public/assets/js/contact-map.js"></script>
 HTML;
 
 if ($usarLayoutInterno) {

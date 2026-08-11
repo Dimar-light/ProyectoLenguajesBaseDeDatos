@@ -1,9 +1,9 @@
 <?php
 session_start();
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
 
-$categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
+$categoriasPorNombre = ObtenerMapaCategoriasTienda();
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 

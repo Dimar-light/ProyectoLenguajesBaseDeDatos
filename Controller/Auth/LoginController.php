@@ -2,17 +2,7 @@
 
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
-
-function limpiarResultadosPendientes(mysqli $connection): void
-{
-    while ($connection->more_results() && $connection->next_result()) {
-        $pendingResult = $connection->store_result();
-        if ($pendingResult instanceof mysqli_result) {
-            $pendingResult->free();
-        }
-    }
-}
+require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Auth/UsuarioModel.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /AvanzadaWebProyecto/View/auth/login.php');
@@ -27,24 +17,9 @@ if ($email === '' || $password === '') {
     exit;
 }
 
-$connection = null;
-
 try {
-    $connection = OpenDB();
-    $statement  = $connection->prepare('CALL sp_validar_login(?)');
-
-    if (!$statement) {
-        throw new RuntimeException('No fue posible preparar la consulta de inicio de sesión.');
-    }
-
-    $statement->bind_param('s', $email);
-    $statement->execute();
-    $result = $statement->get_result();
-    $user   = $result ? $result->fetch_assoc() : null;
-
-    $statement->close();
-    limpiarResultadosPendientes($connection);
-    CloseDB($connection);
+    $usuarioModel = new UsuarioModel();
+    $user = $usuarioModel->buscarPorCorreo($email);
 
     $isValidPassword = false;
 
@@ -85,10 +60,6 @@ try {
     exit;
 
 } catch (Throwable $exception) {
-    if ($connection instanceof mysqli) {
-        CloseDB($connection);
-    }
-
     if (function_exists('AddError')) {
         AddError($exception, 'LoginController');
     }

@@ -1,0 +1,43 @@
+<div style="margin:0; padding:32px 16px; background:#06070b; background-image:radial-gradient(circle at top, rgba(0,255,163,0.18), transparent 35%), radial-gradient(circle at bottom right, rgba(0,179,255,0.18), transparent 30%); font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif; color:#f5f7ff;">
+    <div style="max-width:680px; margin:0 auto; border:1px solid rgba(0,255,163,0.22); border-radius:24px; overflow:hidden; background:#0d111b; box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+        <div style="padding:28px 32px; background:linear-gradient(135deg, #00ffa3 0%, #00b3ff 100%); color:#04111c;">
+            <div style="font-size:12px; font-weight:800; letter-spacing:3px; text-transform:uppercase; opacity:0.85;">GameZone Comprobante</div>
+            <h1 style="margin:10px 0 0; font-size:28px; line-height:1.1; font-weight:900;">Orden #{{NUMERO_ORDEN}}</h1>
+        </div>
+        <div style="padding:32px;">
+            <p style="margin:0 0 20px; font-size:16px; color:#dfe7ff;">Hola <strong style="color:#ffffff;">{{NOMBRE}}</strong>, gracias por tu compra.</p>
+
+            <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
+                <thead>
+                    <tr>
+                        <th style="padding:12px; text-align:left; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#7f8db0; border-bottom:1px solid rgba(0,255,163,0.28);">Producto</th>
+                        <th style="padding:12px; text-align:center; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#7f8db0; border-bottom:1px solid rgba(0,255,163,0.28);">Cant.</th>
+                        <th style="padding:12px; text-align:right; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#7f8db0; border-bottom:1px solid rgba(0,255,163,0.28);">Subtotal</th>
+                        <th style="padding:12px; text-align:right; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#7f8db0; border-bottom:1px solid rgba(0,255,163,0.28);">Impuesto</th>
+                        <th style="padding:12px; text-align:right; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#7f8db0; border-bottom:1px solid rgba(0,255,163,0.28);">Neto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{FILAS_PRODUCTOS}}
+                </tbody>
+            </table>
+
+            <div style="margin:24px 0; padding:20px 24px; border-radius:20px; background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015)); border:1px solid rgba(0,179,255,0.22);">
+                <div style="display:flex; justify-content:space-between; padding:4px 0; color:#b8c4e3; font-size:14px;">
+                    <span>Subtotal:</span><span>&#8353;{{SUBTOTAL}}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:4px 0; color:#b8c4e3; font-size:14px;">
+                    <span>Impuesto (13%):</span><span>&#8353;{{IMPUESTO}}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0 0; margin-top:8px; border-top:1px solid rgba(0,255,163,0.2); color:#00ffa3; font-size:18px; font-weight:900;">
+                    <span>Total pagado:</span><span>&#8353;{{TOTAL}}</span>
+                </div>
+            </div>
+
+            <p style="margin:0; font-size:13px; line-height:1.6; color:#98a7cb;">Este comprobante es tu respaldo digital de la compra. Guárdalo para cualquier consulta futura.</p>
+        </div>
+        <div style="padding:18px 32px; border-top:1px solid rgba(255,255,255,0.06); background:#0a0e16; color:#7f8db0; font-size:12px; letter-spacing:0.4px;">
+            GameZone | Videojuegos y periféricos
+        </div>
+    </div>
+</div>

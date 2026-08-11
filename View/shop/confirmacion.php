@@ -20,9 +20,12 @@ if (!$consVenta) {
 // Limpiar para que no se pueda volver a ver la misma confirmación recargando
 unset($_SESSION['cons_venta_confirmacion']);
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
-MostrarHeader();
+MostrarHeader([
+    'titulo' => 'GameZone | Compra confirmada',
+    'navActivo' => 'tienda',
+]);
 ?>
 
 <div class="container py-5">

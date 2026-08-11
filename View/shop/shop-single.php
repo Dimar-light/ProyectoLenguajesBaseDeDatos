@@ -11,11 +11,11 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
 $nombreUsuario = $usuarioActivo['nombre'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/ProductoModel.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
 include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
 
-$categoriasPorNombre = ConsultarMapaCategoriasTiendaModel();
+$categoriasPorNombre = ObtenerMapaCategoriasTienda();
 
 // Obtener producto por ID
 $consProducto = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -25,7 +25,7 @@ if ($consProducto <= 0) {
     exit;
 }
 
-$producto = ConsultarProductoModel($consProducto);
+$producto = ObtenerProductoDetalle($consProducto);
 
 if (!$producto) {
     header('Location: shop.php');
@@ -33,13 +33,12 @@ if (!$producto) {
 }
 
 // Productos relacionados (misma categoría)
-$todosLosProductos = ConsultarProductosActivosModel();
-$relacionados = array_filter(
+$todosLosProductos = ObtenerProductosActivosTienda();
+$relacionados = ObtenerProductosRelacionados(
     $todosLosProductos,
-    fn($p) => (int)($p['cons_categoria'] ?? 0) === (int)($producto['cons_categoria'] ?? 0)
-              && (int)$p['cons_producto'] !== $consProducto
+    (int)($producto['cons_categoria'] ?? 0),
+    $consProducto
 );
-$relacionados = array_slice($relacionados, 0, 4);
 
 if ($usarLayoutInterno) {
     MostrarHeader([

@@ -68,4 +68,5 @@
     }
  
     $productos = ObtenerTodosLosProductosModel();
+    $productosCriticos = ObtenerProductosStockCriticoModel();
 ?>
