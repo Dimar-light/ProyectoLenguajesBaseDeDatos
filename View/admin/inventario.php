@@ -118,6 +118,7 @@ MostrarHeader([
                         <th>ID</th>
                         <th>Producto</th>
                         <th>Categoría</th>
+                        <th>Detalle</th>
                         <th class="text-center">Existencia Min</th>
                         <th class="text-center">Existencia Disponible</th>
                         <th class="text-center">Existencia Max</th>
@@ -129,6 +130,22 @@ MostrarHeader([
                             <td><?php echo $prod['cons_producto']; ?></td>
                             <td><?php echo $prod['nombre_producto']; ?></td>
                             <td><?php echo $prod['nombre_categoria']; ?></td>
+                            <td class="small">
+                                <?php if (!empty($prod['plataforma'])): ?>
+                                    <div><strong>Plataforma:</strong> <?php echo htmlspecialchars($prod['plataforma'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php if (!empty($prod['genero'])): ?>
+                                        <div><strong>Género:</strong> <?php echo htmlspecialchars($prod['genero'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php endif; ?>
+                                    <?php if (!empty($prod['clasificacion_edad'])): ?>
+                                        <div><strong>Clasificación:</strong> <?php echo htmlspecialchars($prod['clasificacion_edad'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <div><strong>Categoría:</strong> <?php echo htmlspecialchars($prod['nombre_categoria'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php if (!empty($prod['descripcion_producto'])): ?>
+                                        <div><strong>Specs:</strong> <?php echo htmlspecialchars($prod['descripcion_producto'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </td>
                             <td class="text-center"><?php echo $prod['existenciaMin']; ?></td>
                             <td class="text-center fw-bold">
                                 <?php if ($prod['existencia'] <= $prod['existenciaMin']): ?>
