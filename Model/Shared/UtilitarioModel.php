@@ -7,22 +7,7 @@ function OpenDB()
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-    // Conexión a Azure (producción)
-    $conn = mysqli_init();
-    mysqli_ssl_set($conn, null, null, null, null, null);
-    mysqli_real_connect(
-        $conn,
-        "gamezone.mysql.database.azure.com",
-        "gamezone123",
-        "ProyectoWeb!2026",
-        "gamezonedb",
-        3306,
-        null,
-        MYSQLI_CLIENT_SSL | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT
-    );
-
-    // Conexión local (XAMPP) — comentada mientras se prueba Azure
-    // $conn = new mysqli("127.0.0.1", "root", "", "GamezoneDB", 3306);
+    $conn = new mysqli("127.0.0.1", "root", "", "gamezonedb", 3306);
 
     return $conn;
 }
