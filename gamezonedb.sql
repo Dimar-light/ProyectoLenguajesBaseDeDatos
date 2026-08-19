@@ -1,27 +1,18 @@
+CREATE DATABASE IF NOT EXISTS gamezonedb CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
+USE gamezonedb;
+
 -- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
 -- Host: gamezone.mysql.database.azure.com    Database: gamezonedb
 -- ------------------------------------------------------
 -- Server version	8.4.8-azure
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-
 --
 -- Table structure for table `carrito_det`
 --
 
 DROP TABLE IF EXISTS `carrito_det`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `carrito_det` (
   `cons_carrito_det` int NOT NULL AUTO_INCREMENT,
   `cons_carrito` int NOT NULL,
@@ -33,7 +24,6 @@ CREATE TABLE `carrito_det` (
   CONSTRAINT `FK_carrito_det_enc` FOREIGN KEY (`cons_carrito`) REFERENCES `carrito_enc` (`cons_carrito`),
   CONSTRAINT `FK_carrito_det_producto` FOREIGN KEY (`cons_producto`) REFERENCES `producto` (`cons_producto`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `carrito_det`
@@ -49,8 +39,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `carrito_enc`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `carrito_enc` (
   `cons_carrito` int NOT NULL AUTO_INCREMENT,
   `consecutivo` int NOT NULL,
@@ -60,7 +49,6 @@ CREATE TABLE `carrito_enc` (
   KEY `FK_carrito_enc_usuario` (`consecutivo`),
   CONSTRAINT `FK_carrito_enc_usuario` FOREIGN KEY (`consecutivo`) REFERENCES `usuario` (`consecutivo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `carrito_enc`
@@ -76,15 +64,13 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `categoria`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `categoria` (
   `cons_categoria` int NOT NULL AUTO_INCREMENT,
   `nombre_categoria` varchar(100) COLLATE utf8mb4_spanish_ci NOT NULL,
   `estado` varchar(20) COLLATE utf8mb4_spanish_ci NOT NULL DEFAULT 'Activo',
   PRIMARY KEY (`cons_categoria`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `categoria`
@@ -101,8 +87,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `inventario_det`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `inventario_det` (
   `cons_inventario_det` int NOT NULL AUTO_INCREMENT,
   `consec_producto` int NOT NULL,
@@ -114,7 +99,6 @@ CREATE TABLE `inventario_det` (
   CONSTRAINT `FK_inventario_det_enc` FOREIGN KEY (`cons_inventario`) REFERENCES `inventario_enc` (`cons_inventario`),
   CONSTRAINT `FK_inventario_det_producto` FOREIGN KEY (`consec_producto`) REFERENCES `producto` (`cons_producto`)
 ) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `inventario_det`
@@ -131,8 +115,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `inventario_enc`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `inventario_enc` (
   `cons_inventario` int NOT NULL AUTO_INCREMENT,
   `fec_inventario` date NOT NULL DEFAULT (curdate()),
@@ -140,7 +123,6 @@ CREATE TABLE `inventario_enc` (
   `estado_inv` varchar(20) COLLATE utf8mb4_spanish_ci NOT NULL DEFAULT 'Activo',
   PRIMARY KEY (`cons_inventario`)
 ) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `inventario_enc`
@@ -157,8 +139,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `producto`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `producto` (
   `cons_producto` int NOT NULL AUTO_INCREMENT,
   `nombre_producto` varchar(150) COLLATE utf8mb4_spanish_ci NOT NULL,
@@ -182,7 +163,6 @@ CREATE TABLE `producto` (
   KEY `FK_producto_categoria` (`cons_categoria`),
   CONSTRAINT `FK_producto_categoria` FOREIGN KEY (`cons_categoria`) REFERENCES `categoria` (`cons_categoria`)
 ) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `producto`
@@ -199,14 +179,12 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `rol`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `rol` (
   `consecutivo` int NOT NULL AUTO_INCREMENT,
   `descripcion` varchar(50) COLLATE utf8mb4_spanish_ci NOT NULL,
   PRIMARY KEY (`consecutivo`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `rol`
@@ -223,8 +201,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `tb_error`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `tb_error` (
   `Consecutivo` int NOT NULL AUTO_INCREMENT,
   `Mensaje` varchar(8000) COLLATE utf8mb4_spanish_ci NOT NULL,
@@ -233,7 +210,6 @@ CREATE TABLE `tb_error` (
   `ConsecutivoUsuario` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`Consecutivo`)
 ) ENGINE=InnoDB AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `tb_error`
@@ -250,8 +226,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `usuario`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `usuario` (
   `consecutivo` int NOT NULL AUTO_INCREMENT,
   `identificacion` varchar(20) COLLATE utf8mb4_spanish_ci NOT NULL,
@@ -269,7 +244,6 @@ CREATE TABLE `usuario` (
   KEY `FK_usuario_rol` (`consecutivoRol`),
   CONSTRAINT `FK_usuario_rol` FOREIGN KEY (`consecutivoRol`) REFERENCES `rol` (`consecutivo`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `usuario`
@@ -286,8 +260,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `venta_det`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `venta_det` (
   `cons_venta_det` int NOT NULL AUTO_INCREMENT,
   `cons_venta` int NOT NULL,
@@ -302,7 +275,6 @@ CREATE TABLE `venta_det` (
   CONSTRAINT `FK_venta_det_enc` FOREIGN KEY (`cons_venta`) REFERENCES `venta_enc` (`cons_venta`),
   CONSTRAINT `FK_venta_det_producto` FOREIGN KEY (`cons_producto`) REFERENCES `producto` (`cons_producto`)
 ) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `venta_det`
@@ -319,8 +291,7 @@ UNLOCK TABLES;
 --
 
 DROP TABLE IF EXISTS `venta_enc`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `venta_enc` (
   `cons_venta` int NOT NULL AUTO_INCREMENT,
   `consecutivo` int NOT NULL,
@@ -332,7 +303,6 @@ CREATE TABLE `venta_enc` (
   KEY `FK_venta_enc_usuario` (`consecutivo`),
   CONSTRAINT `FK_venta_enc_usuario` FOREIGN KEY (`consecutivo`) REFERENCES `usuario` (`consecutivo`)
 ) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `venta_enc`
@@ -347,17 +317,10 @@ UNLOCK TABLES;
 --
 -- Dumping routines for database 'gamezonedb'
 --
-/*!50003 DROP PROCEDURE IF EXISTS `spActualizarContrasennaUsuario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+DROP PROCEDURE IF EXISTS `spActualizarContrasennaUsuario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spActualizarContrasennaUsuario`(
+CREATE PROCEDURE `spActualizarContrasennaUsuario`(
     IN pConsecutivo INT,
     IN pContrasennaNueva VARCHAR(255)
 )
@@ -370,21 +333,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spActualizarProducto` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spActualizarProducto`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spActualizarProducto`(
+CREATE PROCEDURE `spActualizarProducto`(
     IN pConsProducto INT,
     IN pNombreProducto VARCHAR(150),
     IN pDescripcionProducto TEXT,
@@ -412,21 +365,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spActualizarUsuario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spActualizarUsuario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spActualizarUsuario`(
+CREATE PROCEDURE `spActualizarUsuario`(
     IN pConsecutivo INT,
     IN pNombre VARCHAR(100),
     IN pConsecutivoRol INT
@@ -440,21 +383,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spCambiarEstadoProducto` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spCambiarEstadoProducto`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spCambiarEstadoProducto`(
+CREATE PROCEDURE `spCambiarEstadoProducto`(
     IN pConsProducto INT,
     IN pEstado VARCHAR(20)
 )
@@ -466,21 +399,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spCambiarEstadoUsuario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spCambiarEstadoUsuario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spCambiarEstadoUsuario`(
+CREATE PROCEDURE `spCambiarEstadoUsuario`(
     IN pConsecutivo INT,
     IN pEstado VARCHAR(20)
 )
@@ -492,21 +415,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarCategorias` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarCategorias`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarCategorias`()
+CREATE PROCEDURE `spConsultarCategorias`()
 BEGIN
 
     SELECT  cons_categoria,
@@ -517,21 +430,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarClientesConVentas` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarClientesConVentas`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarClientesConVentas`()
+CREATE PROCEDURE `spConsultarClientesConVentas`()
 BEGIN
 
     SELECT DISTINCT
@@ -545,21 +448,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarProducto` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarProducto`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarProducto`(
+CREATE PROCEDURE `spConsultarProducto`(
     IN pConsProducto INT
 )
 BEGIN
@@ -583,21 +476,11 @@ BEGIN
     WHERE cons_producto = pConsProducto;
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarProductos` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarProductos`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarProductos`()
+CREATE PROCEDURE `spConsultarProductos`()
 BEGIN
 
     SELECT  p.cons_producto,
@@ -619,21 +502,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarProductosActivos` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarProductosActivos`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarProductosActivos`()
+CREATE PROCEDURE `spConsultarProductosActivos`()
 BEGIN
     SELECT  p.cons_producto,
             p.nombre_producto,
@@ -653,21 +526,11 @@ BEGIN
     ORDER BY p.cons_producto DESC;
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarProductosVendidos` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarProductosVendidos`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarProductosVendidos`()
+CREATE PROCEDURE `spConsultarProductosVendidos`()
 BEGIN
 
     SELECT DISTINCT
@@ -680,21 +543,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarRoles` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarRoles`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarRoles`()
+CREATE PROCEDURE `spConsultarRoles`()
 BEGIN
 
     SELECT  consecutivo,
@@ -704,21 +557,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarUsuario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarUsuario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarUsuario`(
+CREATE PROCEDURE `spConsultarUsuario`(
     IN pConsecutivo INT
 )
 BEGIN
@@ -734,21 +577,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarUsuarios` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarUsuarios`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarUsuarios`()
+CREATE PROCEDURE `spConsultarUsuarios`()
 BEGIN
 
     SELECT  u.consecutivo,
@@ -765,21 +598,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spConsultarVentasDetalladas` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spConsultarVentasDetalladas`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spConsultarVentasDetalladas`(
+CREATE PROCEDURE `spConsultarVentasDetalladas`(
     pFechaInicio DATE,
     pFechaFin DATE,
     pConsecutivoCliente INT,
@@ -827,21 +650,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spCrearEncabezadoVenta` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spCrearEncabezadoVenta`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spCrearEncabezadoVenta`(
+CREATE PROCEDURE `spCrearEncabezadoVenta`(
     IN pConsecutivoUsuario  INT,
     IN pMontoVentaBrut      DECIMAL(10,2),
     IN pImpuestoVentaTot    DECIMAL(10,2),
@@ -857,21 +670,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spGuardarContrasennaTemporal` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spGuardarContrasennaTemporal`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spGuardarContrasennaTemporal`(
+CREATE PROCEDURE `spGuardarContrasennaTemporal`(
     IN pCorreoElectronico VARCHAR(100),
     IN pContrasennaTemporal VARCHAR(255)
 )
@@ -885,21 +688,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spObtenerExistenciaProducto` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spObtenerExistenciaProducto`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spObtenerExistenciaProducto`(
+CREATE PROCEDURE `spObtenerExistenciaProducto`(
     IN pConsProducto INT
 )
 BEGIN
@@ -910,21 +703,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spObtenerTodosLosProductos` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spObtenerTodosLosProductos`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spObtenerTodosLosProductos`()
+CREATE PROCEDURE `spObtenerTodosLosProductos`()
 BEGIN
 
     SELECT  p.cons_producto,
@@ -946,21 +729,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spProcesarLineaVentaInventario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spProcesarLineaVentaInventario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spProcesarLineaVentaInventario`(
+CREATE PROCEDURE `spProcesarLineaVentaInventario`(
     IN pConsVenta       INT,
     IN pConsProducto    INT,
     IN pCantidad        INT,
@@ -981,21 +754,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spRegistrarError` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spRegistrarError`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spRegistrarError`(
+CREATE PROCEDURE `spRegistrarError`(
     IN pMensaje             VARCHAR(8000),
     IN pAccion              VARCHAR(100),
     IN pConsecutivoUsuario  INT
@@ -1007,21 +770,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spRegistrarMovimientoInventario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spRegistrarMovimientoInventario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spRegistrarMovimientoInventario`(
+CREATE PROCEDURE `spRegistrarMovimientoInventario`(
     IN pConsProducto    INT,
     IN pCantidad        INT,
     IN pTipoMovimiento  VARCHAR(20),
@@ -1054,21 +807,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spRegistrarProducto` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spRegistrarProducto`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spRegistrarProducto`(
+CREATE PROCEDURE `spRegistrarProducto`(
     IN pNombreProducto VARCHAR(150),
     IN pDescripcionProducto TEXT,
     IN pImagen VARCHAR(300),
@@ -1110,21 +853,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spRegistrarUsuarioAdmin` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spRegistrarUsuarioAdmin`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spRegistrarUsuarioAdmin`(
+CREATE PROCEDURE `spRegistrarUsuarioAdmin`(
     IN pNombre VARCHAR(100),
     IN pCorreoElectronico VARCHAR(100),
     IN pContrasenna VARCHAR(255),
@@ -1163,21 +896,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spValidarCorreoRecuperacion` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spValidarCorreoRecuperacion`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spValidarCorreoRecuperacion`(
+CREATE PROCEDURE `spValidarCorreoRecuperacion`(
     IN pCorreoElectronico VARCHAR(100)
 )
 BEGIN
@@ -1192,21 +915,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spValidarCorreoUsuario` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spValidarCorreoUsuario`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spValidarCorreoUsuario`(
+CREATE PROCEDURE `spValidarCorreoUsuario`(
     IN pCorreoElectronico VARCHAR(100)
 )
 BEGIN
@@ -1218,21 +931,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `spValidarNombreProducto` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `spValidarNombreProducto`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `spValidarNombreProducto`(
+CREATE PROCEDURE `spValidarNombreProducto`(
     IN pNombreProducto VARCHAR(150),
     IN pConsProducto INT
 )
@@ -1246,21 +949,11 @@ BEGIN
 
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `sp_validar_login` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
+
+DROP PROCEDURE IF EXISTS `sp_validar_login`;
+
 DELIMITER ;;
-CREATE DEFINER=`gamezone123`@`%` PROCEDURE `sp_validar_login`(
+CREATE PROCEDURE `sp_validar_login`(
     IN p_correoElectronico VARCHAR(100)
 )
 BEGIN
@@ -1281,18 +974,5 @@ BEGIN
     LIMIT 1;
 END ;;
 DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-08-18 16:49:53
