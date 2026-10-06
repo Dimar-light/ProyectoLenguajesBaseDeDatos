@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Auth/RegisterController.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Auth/RegisterController.php';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -7,19 +7,19 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Auth/R
     <title>GameZone | Crear Cuenta</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/templatemo.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/login.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/fontawesome.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/login.css">
 </head>
 <body class="login-page">
 
 <nav class="navbar navbar-expand-lg navbar-light shadow">
     <div class="container d-flex justify-content-between align-items-center">
-        <a class="navbar-brand text-success logo h1 align-self-center" href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
+        <a class="navbar-brand text-success logo h1 align-self-center" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">GameZone</a>
         <div class="navbar align-self-center d-flex gap-2">
-            <a href="/AvanzadaWebProyecto/View/shop/index.php" class="btn btn-outline-success">Volver al inicio</a>
+            <a href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php" class="btn btn-outline-success">Volver al inicio</a>
         </div>
     </div>
 </nav>
@@ -96,7 +96,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Auth/R
                     <hr class="my-4">
                     <p class="text-center text-muted small mb-0">
                         ¿Ya tienes una cuenta?
-                        <a href="/AvanzadaWebProyecto/View/auth/login.php" class="text-success fw-medium text-decoration-none">Inicia sesión</a>
+                        <a href="/ProyectoLenguajesBaseDeDatos/View/auth/login.php" class="text-success fw-medium text-decoration-none">Inicia sesión</a>
                     </p>
                 </div>
             </div>
@@ -104,8 +104,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Auth/R
     </div>
 </section>
 
-<script src="/AvanzadaWebProyecto/public/assets/js/jquery-1.11.0.min.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
-<script src="/AvanzadaWebProyecto/public/assets/js/login.js"></script>
+<script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-1.11.0.min.js"></script>
+<script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/bootstrap.bundle.min.js"></script>
+<script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/login.js"></script>
 </body>
 </html>

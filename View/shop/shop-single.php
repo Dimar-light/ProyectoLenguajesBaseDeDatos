@@ -4,16 +4,16 @@ session_start();
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 
 if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
 $nombreUsuario = $usuarioActivo['nombre'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutExterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
 $categoriasPorNombre = ObtenerMapaCategoriasTienda();
 
@@ -45,16 +45,16 @@ if ($usarLayoutInterno) {
         'titulo' => 'GameZone | ' . $producto['nombre_producto'],
         'navActivo' => 'tienda',
         'extraHead' => '
-    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick.min.css">
-    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick-theme.css">',
+    <link rel="stylesheet" type="text/css" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/slick.min.css">
+    <link rel="stylesheet" type="text/css" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/slick-theme.css">',
     ]);
 } else {
     MostrarHeaderExterno([
         'titulo' => 'GameZone | ' . $producto['nombre_producto'],
         'navActivo' => 'tienda',
         'extraHead' => '
-    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick.min.css">
-    <link rel="stylesheet" type="text/css" href="/AvanzadaWebProyecto/public/assets/css/slick-theme.css">',
+    <link rel="stylesheet" type="text/css" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/slick.min.css">
+    <link rel="stylesheet" type="text/css" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/slick-theme.css">',
     ]);
 }
 ?>
@@ -98,9 +98,9 @@ if ($usarLayoutInterno) {
             <div class="navbar align-self-center d-flex align-items-center gap-3">
                 <?php if ($nombreUsuario): ?>
                     <span class="small text-dark"><?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?></span>
-                    <a class="btn btn-outline-danger btn-sm" href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php">Cerrar sesión</a>
+                    <a class="btn btn-outline-danger btn-sm" href="/ProyectoLenguajesBaseDeDatos/Controller/Auth/LogoutController.php">Cerrar sesión</a>
                 <?php else: ?>
-                    <a class="btn btn-outline-success btn-sm" href="/AvanzadaWebProyecto/View/auth/login.php">Iniciar sesión</a>
+                    <a class="btn btn-outline-success btn-sm" href="/ProyectoLenguajesBaseDeDatos/View/auth/login.php">Iniciar sesión</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -209,7 +209,7 @@ if ($usarLayoutInterno) {
                                 </form>
                             <?php else: ?>
                                 <div class="alert alert-info">
-                                    <a href="/AvanzadaWebProyecto/View/auth/login.php" class="text-success fw-bold">Inicia sesión</a> para agregar este producto al carrito.
+                                    <a href="/ProyectoLenguajesBaseDeDatos/View/auth/login.php" class="text-success fw-bold">Inicia sesión</a> para agregar este producto al carrito.
                                 </div>
                             <?php endif; ?>
                         <?php endif; ?>
@@ -334,8 +334,8 @@ if ($usarLayoutInterno) {
 <?php endif; ?>
 
 <?php
-$shopSingleScripts = '    <script src="/AvanzadaWebProyecto/public/assets/js/slick.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/shopsingle.js"></script>';
+$shopSingleScripts = '    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/slick.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/shopsingle.js"></script>';
 
 if ($usarLayoutInterno) {
     MostrarFooter($shopSingleScripts);

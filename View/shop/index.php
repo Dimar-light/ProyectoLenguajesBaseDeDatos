@@ -1,17 +1,17 @@
 <?php
 session_start();
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
 
 $categoriasPorNombre = ObtenerMapaCategoriasTienda();
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutExterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
 if (($_SESSION['usuario']['requiereCambioContrasenna'] ?? 0) == 1) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
@@ -42,7 +42,7 @@ if ($usarLayoutInterno) {
             <div class="container">
                 <div class="row p-5">
                     <div class="mx-auto col-md-8 col-lg-6 order-lg-last">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/floating-control.png" alt=""
+                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/floating-control.png" alt=""
                             style="width: 408px; height: 408px; object-fit: contain;">
                     </div>
                     <div class="col-lg-6 mb-0 d-flex align-items-center">
@@ -65,7 +65,7 @@ if ($usarLayoutInterno) {
             <div class="container">
                 <div class="row p-5">
                     <div class="mx-auto col-md-8 col-lg-6 order-lg-last">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/gaming-headset.png" alt=""
+                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/gaming-headset.png" alt=""
                             style="width: 408px; height: 408px; object-fit: contain;">
                     </div>
                     <div class="col-lg-6 mb-0 d-flex align-items-center">
@@ -85,7 +85,7 @@ if ($usarLayoutInterno) {
             <div class="container">
                 <div class="row p-5">
                     <div class="mx-auto col-md-8 col-lg-6 order-lg-last">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/mario.png" alt=""
+                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/mario.png" alt=""
                             style="width: 408px; height: 408px; object-fit: contain;">
                     </div>
                     <div class="col-lg-6 mb-0 d-flex align-items-center">
@@ -133,7 +133,7 @@ if ($usarLayoutInterno) {
     <div class="row">
         <div class="col-12 col-md-4 p-5 mt-3">
             <a href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>"><img
-                    src="/AvanzadaWebProyecto/public/assets/img/category3.jpg"
+                    src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category3.jpg"
                     class="rounded-circle img-fluid border"></a>
             <h5 class="text-center mt-3 mb-3">Videojuegos</h5>
             <p class="text-center"><a class="btn btn-success"
@@ -142,7 +142,7 @@ if ($usarLayoutInterno) {
         </div>
         <div class="col-12 col-md-4 p-5 mt-3">
             <a href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>"><img
-                    src="/AvanzadaWebProyecto/public/assets/img/category2.jpg"
+                    src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category2.jpg"
                     class="rounded-circle img-fluid border"></a>
             <h2 class="h5 text-center mt-3 mb-3">Accesorios</h2>
             <p class="text-center"><a class="btn btn-success"
@@ -151,7 +151,7 @@ if ($usarLayoutInterno) {
         </div>
         <div class="col-12 col-md-4 p-5 mt-3">
             <a href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>"><img
-                    src="/AvanzadaWebProyecto/public/assets/img/category1.jpg"
+                    src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category1.jpg"
                     class="rounded-circle img-fluid border"></a>
             <h2 class="h5 text-center mt-3 mb-3">Consolas</h2>
             <p class="text-center"><a class="btn btn-success"
@@ -179,7 +179,7 @@ if ($usarLayoutInterno) {
             <div class="col-12 col-md-4 mb-4">
                 <div class="card h-100">
                     <a href="shop-single.php">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_01.jpg" class="card-img-top"
+                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/feature_producto_01.jpg" class="card-img-top"
                             alt="...">
                     </a>
                     <div class="card-body">
@@ -206,7 +206,7 @@ if ($usarLayoutInterno) {
             <div class="col-12 col-md-4 mb-4">
                 <div class="card h-100">
                     <a href="shop-single.php">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_02.jpg" class="card-img-top"
+                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/feature_producto_02.jpg" class="card-img-top"
                             alt="...">
                     </a>
                     <div class="card-body">
@@ -232,7 +232,7 @@ if ($usarLayoutInterno) {
             <div class="col-12 col-md-4 mb-4">
                 <div class="card h-100">
                     <a href="shop-single.php">
-                        <img src="/AvanzadaWebProyecto/public/assets/img/feature_producto_03.jpg" class="card-img-top"
+                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/feature_producto_03.jpg" class="card-img-top"
                             alt="...">
                     </a>
                     <div class="card-body">

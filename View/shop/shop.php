@@ -6,15 +6,15 @@ if (session_status() === PHP_SESSION_NONE) {
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 
 if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
 $nombreUsuario   = $usuarioActivo['nombre'] ?? null;
 $esAdministrador = $usuarioActivo && (int)($usuarioActivo['consecutivoRol'] ?? 0) === 1;
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
 
 $catalogo            = ObtenerCatalogoTienda();
 $productos           = $catalogo['productos'];

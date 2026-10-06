@@ -1,5 +1,5 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Admin/VentaModel.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Admin/VentaModel.php';
 
     if(session_status() == PHP_SESSION_NONE)
     {
@@ -11,7 +11,7 @@
         $_SESSION['usuario']['consecutivoRol'] != 1
     )
     {
-        header("Location: /AvanzadaWebProyecto/View/shop/index.php");
+        header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/index.php");
         exit();
     }
 

@@ -4,10 +4,10 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/InventarioModel.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shop/InventarioModel.php';
 
 if (!isset($_SESSION['usuario'])) {
-    header("Location: /AvanzadaWebProyecto/View/auth/login.php");
+    header("Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php");
     exit();
 }
 
@@ -21,7 +21,7 @@ if (isset($_POST['btnAgregarCarrito']))
     $imagen          = trim($_POST['imagen'] ?? '');
 
     if ($consProducto <= 0 || $cantidad <= 0) {
-        header("Location: /AvanzadaWebProyecto/View/shop/shop-single.php?id=$consProducto&error=1");
+        header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop-single.php?id=$consProducto&error=1");
         exit();
     }
 
@@ -58,7 +58,7 @@ if (isset($_POST['btnAgregarCarrito']))
         ];
     }
 
-    header("Location: /AvanzadaWebProyecto/View/shop/carrito.php");
+    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
     exit();
 }
 
@@ -80,7 +80,7 @@ if (isset($_POST['btnActualizarCantidad']))
         unset($item);
     }
 
-    header("Location: /AvanzadaWebProyecto/View/shop/carrito.php");
+    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
     exit();
 }
 
@@ -98,7 +98,7 @@ if (isset($_POST['btnEliminarProducto']))
         );
     }
 
-    header("Location: /AvanzadaWebProyecto/View/shop/carrito.php");
+    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
     exit();
 }
 
@@ -106,10 +106,10 @@ if (isset($_POST['btnEliminarProducto']))
 if (isset($_POST['btnVaciarCarrito']))
 {
     unset($_SESSION['carrito']);
-    header("Location: /AvanzadaWebProyecto/View/shop/carrito.php");
+    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
     exit();
 }
 
 // Si llega sin ningún botón válido
-header("Location: /AvanzadaWebProyecto/View/shop/shop.php");
+header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php");
 exit();

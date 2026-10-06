@@ -19,12 +19,12 @@ function MostrarHeaderExterno(array $opciones = []): void
     <title><?php echo htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
-    <link rel="shortcut icon" type="image/x-icon" href="/AvanzadaWebProyecto/public/assets/img/favicon.ico">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
+    <link rel="apple-touch-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/apple-icon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/favicon.ico">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/templatemo.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/fontawesome.min.css">
     <?php echo $extraHead; ?>
 </head>
 
@@ -49,7 +49,7 @@ function MostrarHeaderExterno(array $opciones = []): void
 
     <nav class="navbar navbar-expand-lg navbar-light shadow">
         <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand text-success logo h1 align-self-center" href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
+            <a class="navbar-brand text-success logo h1 align-self-center" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">GameZone</a>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#templatemo_main_nav" aria-controls="templatemo_main_nav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -58,10 +58,10 @@ function MostrarHeaderExterno(array $opciones = []): void
             <div class="align-self-center collapse navbar-collapse flex-fill d-lg-flex justify-content-lg-between" id="templatemo_main_nav">
                 <div class="flex-fill">
                     <ul class="nav navbar-nav d-flex justify-content-between mx-lg-auto">
-                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'inicio' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'nosotros' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/shop/about.php">Nosotros</a></li>
-                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'tienda' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a></li>
-                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'contacto' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a></li>
+                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'inicio' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'nosotros' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/shop/about.php">Nosotros</a></li>
+                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'tienda' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php">Tienda</a></li>
+                        <li class="nav-item"><a class="nav-link <?php echo $navActivo === 'contacto' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/shop/contact.php">Contacto</a></li>
                     </ul>
                 </div>
                 <div class="navbar align-self-center d-flex align-items-center gap-3">
@@ -70,10 +70,10 @@ function MostrarHeaderExterno(array $opciones = []): void
                     </a>
                     <?php if ($nombreUsuario): ?>
                     <span class="small text-dark"><?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?></span>
-                    <a class="btn btn-outline-danger btn-sm" href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php">Cerrar sesión</a>
+                    <a class="btn btn-outline-danger btn-sm" href="/ProyectoLenguajesBaseDeDatos/Controller/Auth/LogoutController.php">Cerrar sesión</a>
                     <?php else: ?>
-                    <a class="btn btn-outline-success btn-sm" href="/AvanzadaWebProyecto/View/auth/login.php">Iniciar sesión</a>
-                    <a class="btn btn-outline-secondary btn-sm" href="/AvanzadaWebProyecto/View/auth/register.php">Registrarse</a>
+                    <a class="btn btn-outline-success btn-sm" href="/ProyectoLenguajesBaseDeDatos/View/auth/login.php">Iniciar sesión</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="/ProyectoLenguajesBaseDeDatos/View/auth/register.php">Registrarse</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -85,7 +85,7 @@ function MostrarHeaderExterno(array $opciones = []): void
             <div class="w-100 pt-1 mb-5 text-right">
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form action="/AvanzadaWebProyecto/View/shop/shop.php" method="get" class="modal-content modal-body border-0 p-0">
+            <form action="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php" method="get" class="modal-content modal-body border-0 p-0">
                 <div class="input-group mb-2">
                     <input type="text" class="form-control" name="q" placeholder="Buscar juegos o accesorios...">
                     <button type="submit" class="input-group-text bg-success text-light">
@@ -119,10 +119,10 @@ function MostrarFooterExterno(string $extraScripts = ''): void
                 <div class="col-md-4 pt-5">
                     <h2 class="h2 text-light border-bottom pb-3 border-light">Secciones</h2>
                     <ul class="list-unstyled text-light footer-link-list">
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/about.php">Nosotros</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a></li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a></li>
+                        <li><a class="text-decoration-none" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">Inicio</a></li>
+                        <li><a class="text-decoration-none" href="/ProyectoLenguajesBaseDeDatos/View/shop/about.php">Nosotros</a></li>
+                        <li><a class="text-decoration-none" href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php">Tienda</a></li>
+                        <li><a class="text-decoration-none" href="/ProyectoLenguajesBaseDeDatos/View/shop/contact.php">Contacto</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4 pt-5">
@@ -166,10 +166,10 @@ function MostrarFooterExterno(string $extraScripts = ''): void
         </div>
     </footer>
 
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-1.11.0.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/templatemo.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-1.11.0.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/templatemo.js"></script>
     <?php echo $extraScripts; ?>
 </body>
 

@@ -8,12 +8,12 @@ error_reporting(E_ALL);
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 
 if (!$usuarioActivo) {
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
     exit;
 }
 
 if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
@@ -34,8 +34,8 @@ foreach ($carrito as $item) {
     $montoVentaNet    += $neto;
 }
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 MostrarHeader([
     'titulo' => 'GameZone | Mi Carrito',
     'navActivo' => 'tienda',
@@ -125,7 +125,7 @@ MostrarHeader([
 
                                         <!-- Cantidad (editable) -->
                                         <td class="text-center">
-                                            <form action="/AvanzadaWebProyecto/Controller/Shop/CarritoController.php" method="POST"
+                                            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST"
                                                   class="d-flex align-items-center justify-content-center gap-2">
                                                 <input type="hidden" name="cons_producto" value="<?php echo $item['cons_producto']; ?>">
                                                 <input type="number" name="cantidad"
@@ -147,7 +147,7 @@ MostrarHeader([
 
                                         <!-- Eliminar -->
                                         <td class="text-center">
-                                            <form action="/AvanzadaWebProyecto/Controller/Shop/CarritoController.php" method="POST">
+                                            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST">
                                                 <input type="hidden" name="cons_producto" value="<?php echo $item['cons_producto']; ?>">
                                                 <button type="submit" name="btnEliminarProducto"
                                                         class="btn btn-outline-danger btn-sm"
@@ -164,7 +164,7 @@ MostrarHeader([
                 </div>
 
                 <!-- Vaciar carrito -->
-                <form action="/AvanzadaWebProyecto/Controller/Shop/CarritoController.php" method="POST" class="mb-4">
+                <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST" class="mb-4">
                     <button type="submit" name="btnVaciarCarrito"
                             class="btn btn-outline-danger btn-sm"
                             onclick="return confirm('¿Seguro que deseas vaciar el carrito?')">
@@ -198,7 +198,7 @@ MostrarHeader([
                         </div>
 
                         <!-- Confirmar compra -->
-                        <form action="/AvanzadaWebProyecto/Controller/Shop/VentaController.php" method="POST">
+                        <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/VentaController.php" method="POST">
                             <button type="submit" name="btnProcesarCompra" class="btn btn-success w-100 btn-lg">
                                 <i class="fas fa-check-circle me-2"></i>Confirmar compra
                             </button>

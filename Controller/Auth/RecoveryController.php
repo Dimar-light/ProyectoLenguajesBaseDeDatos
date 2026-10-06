@@ -2,8 +2,8 @@
 
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Auth/UsuarioModel.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/EmailService.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Auth/UsuarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/EmailService.php';
 
 function generarContrasennaTemporal(int $length = 10): string
 {
@@ -53,14 +53,14 @@ function enviarCorreoRecuperacion(string $email, string $nombre, string $tempora
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php');
     exit;
 }
 
 $email = trim($_POST['email'] ?? '');
 
 if ($email === '') {
-    header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php?error=empty');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=empty');
     exit;
 }
 
@@ -69,31 +69,31 @@ try {
     $user = $usuarioModel->buscarParaRecuperacion($email);
 
     if (!$user) {
-        header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php?error=notfound&email=' . urlencode($email));
+        header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=notfound&email=' . urlencode($email));
         exit;
     }
 
     $temporaryPassword = generarContrasennaTemporal();
 
     if (!enviarCorreoRecuperacion($email, (string) $user['nombre'], $temporaryPassword)) {
-        header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
+        header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
         exit;
     }
 
     $passwordHash = password_hash($temporaryPassword, PASSWORD_DEFAULT);
 
     if (!$usuarioModel->guardarContrasennaTemporal($email, $passwordHash)) {
-        header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
+        header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
         exit;
     }
 
-    header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php?success=1&email=' . urlencode($email));
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?success=1&email=' . urlencode($email));
     exit;
 } catch (Throwable $exception) {
     if (function_exists('AddError')) {
         AddError($exception, 'RecoveryController');
     }
 
-    header('Location: /AvanzadaWebProyecto/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
     exit;
 }

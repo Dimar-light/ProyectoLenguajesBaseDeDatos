@@ -1,5 +1,5 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Admin/AdminUsuarioModel.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Admin/AdminUsuarioModel.php';
 
     if(session_status() == PHP_SESSION_NONE)
     {
@@ -7,7 +7,7 @@
     }
 
     if (isset($_SESSION['usuario'])) {
-        header('Location: /AvanzadaWebProyecto/View/shop/shop.php');
+        header('Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php');
         exit;
     }
 
@@ -41,7 +41,7 @@
                 $registrado = RegistrarUsuarioAdminModel($nombre, $correo, $hash, $telefono, 2);
 
                 if ($registrado) {
-                    header('Location: /AvanzadaWebProyecto/View/auth/login.php?registered=1&email=' . urlencode($correo));
+                    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php?registered=1&email=' . urlencode($correo));
                     exit;
                 }
 

@@ -1,6 +1,6 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Admin/ProductoController.php';
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Admin/ProductoController.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
     function LimpiarTexto($valor)
     {
@@ -11,9 +11,9 @@
         'titulo' => 'GameZone | Gestión de productos',
         'navActivo' => 'admin-productos',
         'extraHead' => '
-    <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
-    <link rel="shortcut icon" type="image/x-icon" href="/AvanzadaWebProyecto/public/assets/img/favicon.ico">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/login.css">',
+    <link rel="apple-touch-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/apple-icon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/favicon.ico">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/login.css">',
     ]);
 ?>
 <main class="login-page">

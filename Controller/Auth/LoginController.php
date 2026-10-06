@@ -2,10 +2,10 @@
 
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Auth/UsuarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Auth/UsuarioModel.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
     exit;
 }
 
@@ -13,7 +13,7 @@ $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 
 if ($email === '' || $password === '') {
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php?error=1&email=' . urlencode($email));
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php?error=1&email=' . urlencode($email));
     exit;
 }
 
@@ -29,7 +29,7 @@ try {
     }
 
     if (!$user || !$isValidPassword) {
-        header('Location: /AvanzadaWebProyecto/View/auth/login.php?error=1&email=' . urlencode($email));
+        header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php?error=1&email=' . urlencode($email));
         exit;
     }
 
@@ -52,11 +52,11 @@ try {
     }
 
     if ($requiereCambioContrasenna === 1) {
-        header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php?temporary=1');
+        header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?temporary=1');
         exit;
     }
 
-    header('Location: /AvanzadaWebProyecto/View/shop/shop.php?login=success');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php?login=success');
     exit;
 
 } catch (Throwable $exception) {
@@ -64,6 +64,6 @@ try {
         AddError($exception, 'LoginController');
     }
 
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php?error=1&email=' . urlencode($email));
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php?error=1&email=' . urlencode($email));
     exit;
 }

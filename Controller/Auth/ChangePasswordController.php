@@ -2,17 +2,17 @@
 
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Auth/UsuarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Auth/UsuarioModel.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
 $usuario = $_SESSION['usuario'] ?? null;
 
 if (!$usuario) {
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
     exit;
 }
 
@@ -20,12 +20,12 @@ $newPassword = trim($_POST['newPassword'] ?? '');
 $confirmPassword = trim($_POST['confirmPassword'] ?? '');
 
 if (strlen($newPassword) < 8) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php?error=length');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?error=length');
     exit;
 }
 
 if ($newPassword !== $confirmPassword) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php?error=mismatch');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?error=mismatch');
     exit;
 }
 
@@ -40,13 +40,13 @@ try {
 
     $_SESSION['usuario']['requiereCambioContrasenna'] = 0;
 
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php?passwordChanged=1&email=' . urlencode((string) $usuario['correoElectronico']));
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php?passwordChanged=1&email=' . urlencode((string) $usuario['correoElectronico']));
     exit;
 } catch (Throwable $exception) {
     if (function_exists('AddError')) {
         AddError($exception, 'ChangePasswordController');
     }
 
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php?error=server');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?error=server');
     exit;
 }

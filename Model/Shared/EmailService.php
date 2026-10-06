@@ -1,10 +1,10 @@
 <?php
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/vendor/autoload.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/vendor/autoload.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-define('RUTA_PLANTILLAS_CORREO', $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/emails/');
+define('RUTA_PLANTILLAS_CORREO', $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/emails/');
 
 function crearMailer(): PHPMailer
 {

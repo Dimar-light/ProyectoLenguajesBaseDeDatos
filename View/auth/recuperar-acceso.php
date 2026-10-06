@@ -13,16 +13,16 @@ $savedEmail = htmlspecialchars($_GET['email'] ?? '', ENT_QUOTES, 'UTF-8');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
-    <link rel="shortcut icon" type="image/x-icon" href="/AvanzadaWebProyecto/public/assets/img/favicon.ico">
+    <link rel="apple-touch-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/apple-icon.png">
+    <link rel="shortcut icon" type="image/x-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/favicon.ico">
 
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/templatemo.css">
 
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/login.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/fontawesome.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/login.css">
 </head>
 
 <body class="login-page">
@@ -30,12 +30,12 @@ $savedEmail = htmlspecialchars($_GET['email'] ?? '', ENT_QUOTES, 'UTF-8');
     <!-- Header -->
     <nav class="navbar navbar-expand-lg navbar-light shadow">
         <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand text-success logo h1 align-self-center" href="/AvanzadaWebProyecto/View/shop/index.php">
+            <a class="navbar-brand text-success logo h1 align-self-center" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">
                 GameZone
             </a>
 
             <div class="navbar align-self-center d-flex gap-2">
-                <a href="/AvanzadaWebProyecto/View/shop/index.php" class="btn btn-outline-success">
+                <a href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php" class="btn btn-outline-success">
                     Volver al inicio
                 </a>
             </div>
@@ -78,7 +78,7 @@ $savedEmail = htmlspecialchars($_GET['email'] ?? '', ENT_QUOTES, 'UTF-8');
                         Contrase&ntilde;a temporal enviada. Revisa tu bandeja de entrada e inicia sesi&oacute;n para actualizarla.
                     </div>
 
-                    <form id="recoverForm" action="/AvanzadaWebProyecto/Controller/Auth/RecoveryController.php" method="POST" novalidate>
+                    <form id="recoverForm" action="/ProyectoLenguajesBaseDeDatos/Controller/Auth/RecoveryController.php" method="POST" novalidate>
 
                         <div class="mb-4">
                             <label for="recoveryEmail" class="form-label">Correo electrónico</label>
@@ -107,10 +107,10 @@ $savedEmail = htmlspecialchars($_GET['email'] ?? '', ENT_QUOTES, 'UTF-8');
     <!-- Fin del Formulario -->
 
     <!-- Start Script -->
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-1.11.0.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/templatemo.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-1.11.0.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/templatemo.js"></script>
     <!-- End Script -->
 
 </body>

@@ -20,11 +20,11 @@ function MostrarHeader(array $opciones = [])
     <title><?php echo htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/templatemo.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/templatemo.css">
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
-    <link rel="stylesheet" href="/AvanzadaWebProyecto/public/assets/css/fontawesome.min.css">
+    <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/fontawesome.min.css">
     <?php echo $extraHead; ?>
 </head>
 
@@ -33,7 +33,7 @@ function MostrarHeader(array $opciones = [])
     <nav class="navbar navbar-expand-lg navbar-light shadow">
         <div class="container d-flex justify-content-between align-items-center">
             <a class="navbar-brand text-success logo h1 align-self-center"
-                href="/AvanzadaWebProyecto/View/shop/index.php">GameZone</a>
+                href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">GameZone</a>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
                 data-bs-target="#nav_principal">
@@ -46,28 +46,28 @@ function MostrarHeader(array $opciones = [])
                     <ul class="nav navbar-nav d-flex justify-content-around mx-lg-auto">
                         <li class="nav-item">
                             <a class="nav-link <?php echo $navActivo === 'inicio' ? 'active' : ''; ?>"
-                                href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">Inicio</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link <?php echo $navActivo === 'tienda' ? 'active' : ''; ?>"
-                                href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php">Tienda</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link <?php echo $navActivo === 'contacto' ? 'active' : ''; ?>"
-                                href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/contact.php">Contacto</a>
                         </li>
                         <?php if ($esAdmin): ?>
                         <li class="nav-item">
-                            <a class="nav-link <?php echo $navActivo === 'admin-productos' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/admin-productos.php">Productos</a>
+                            <a class="nav-link <?php echo $navActivo === 'admin-productos' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/admin/admin-productos.php">Productos</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <?php echo $navActivo === 'admin-usuarios' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/admin-usuarios.php">Usuarios</a>
+                            <a class="nav-link <?php echo $navActivo === 'admin-usuarios' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/admin/admin-usuarios.php">Usuarios</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <?php echo $navActivo === 'inventario' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/inventario.php">Inventario</a>
+                            <a class="nav-link <?php echo $navActivo === 'inventario' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/admin/inventario.php">Inventario</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <?php echo $navActivo === 'ventas' ? 'active' : ''; ?>" href="/AvanzadaWebProyecto/View/admin/historial-ventas.php">Ventas</a>
+                            <a class="nav-link <?php echo $navActivo === 'ventas' ? 'active' : ''; ?>" href="/ProyectoLenguajesBaseDeDatos/View/admin/historial-ventas.php">Ventas</a>
                         </li>
                         <?php endif; ?>
                     </ul>
@@ -82,7 +82,7 @@ function MostrarHeader(array $opciones = [])
                             }
                         }
                     ?>
-                    <a href="/AvanzadaWebProyecto/View/shop/carrito.php"
+                    <a href="/ProyectoLenguajesBaseDeDatos/View/shop/carrito.php"
                         class="btn btn-outline-success btn-sm position-relative me-1">
                         <i class="fas fa-shopping-cart"></i>
                         <?php if ($cantidadCarrito > 0): ?>
@@ -96,12 +96,12 @@ function MostrarHeader(array $opciones = [])
                     <span class="navbar-text me-2 small">
                         ¡Hola, <?php echo htmlspecialchars($nombreUsuario, ENT_QUOTES, 'UTF-8'); ?>!
                     </span>
-                    <a href="/AvanzadaWebProyecto/Controller/Auth/LogoutController.php"
+                    <a href="/ProyectoLenguajesBaseDeDatos/Controller/Auth/LogoutController.php"
                         class="btn btn-outline-danger btn-sm">Salir</a>
                     <?php else: ?>
-                    <a href="/AvanzadaWebProyecto/View/auth/login.php" class="btn btn-outline-success btn-sm">Iniciar
+                    <a href="/ProyectoLenguajesBaseDeDatos/View/auth/login.php" class="btn btn-outline-success btn-sm">Iniciar
                         sesión</a>
-                    <a href="/AvanzadaWebProyecto/View/auth/register.php"
+                    <a href="/ProyectoLenguajesBaseDeDatos/View/auth/register.php"
                         class="btn btn-outline-secondary btn-sm">Registrarse</a>
                     <?php endif; ?>
                 </div>
@@ -133,24 +133,24 @@ function MostrarFooter(string $extraScripts = '')
                     <h2 class="h2 text-light border-bottom pb-3 border-light">Productos</h2>
                     <ul class="list-unstyled text-light footer-link-list">
                         <li><a class="text-decoration-none"
-                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=1">Videojuegos</a></li>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php?categoria=1">Videojuegos</a></li>
                         <li><a class="text-decoration-none"
-                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=2">Accesorios</a></li>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php?categoria=2">Accesorios</a></li>
                         <li><a class="text-decoration-none"
-                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=3">Consolas</a></li>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php?categoria=3">Consolas</a></li>
                         <li><a class="text-decoration-none"
-                                href="/AvanzadaWebProyecto/View/shop/shop.php?categoria=4">Merchandising</a></li>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php?categoria=4">Merchandising</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4 pt-5">
                     <h2 class="h2 text-light border-bottom pb-3 border-light">Información</h2>
                     <ul class="list-unstyled text-light footer-link-list">
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/index.php">Inicio</a>
+                        <li><a class="text-decoration-none" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">Inicio</a>
                         </li>
-                        <li><a class="text-decoration-none" href="/AvanzadaWebProyecto/View/shop/shop.php">Tienda</a>
+                        <li><a class="text-decoration-none" href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php">Tienda</a>
                         </li>
                         <li><a class="text-decoration-none"
-                                href="/AvanzadaWebProyecto/View/shop/contact.php">Contacto</a></li>
+                                href="/ProyectoLenguajesBaseDeDatos/View/shop/contact.php">Contacto</a></li>
                     </ul>
                 </div>
             </div>
@@ -191,10 +191,10 @@ function MostrarFooter(string $extraScripts = '')
         </div>
     </footer>
 
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-1.11.0.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/bootstrap.bundle.min.js"></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/templatemo.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-1.11.0.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/jquery-migrate-1.2.1.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/templatemo.js"></script>
     <?php echo $extraScripts; ?>
 </body>
 

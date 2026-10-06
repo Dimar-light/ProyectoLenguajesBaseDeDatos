@@ -1,14 +1,14 @@
 <?php
 session_start();
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutExterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 
 if (($_SESSION['usuario']['requiereCambioContrasenna'] ?? 0) == 1) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
@@ -81,7 +81,7 @@ if ($usarLayoutInterno) {
                 <p class="mb-0">GameZone nace para conectar a la comunidad gamer con productos confiables, asesoría útil y un catálogo seleccionado para jugar mejor, competir mejor y disfrutar más.</p>
             </div>
             <div class="col-lg-5 text-center">
-                <img src="/AvanzadaWebProyecto/public/assets/img/about-hero.svg" alt="GameZone Nosotros" class="img-fluid" style="max-height: 320px;">
+                <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/about-hero.svg" alt="GameZone Nosotros" class="img-fluid" style="max-height: 320px;">
             </div>
         </div>
     </div>
@@ -154,7 +154,7 @@ if ($usarLayoutInterno) {
         <div class="col-lg-8 m-auto">
             <h2 class="h1 mb-3">Seguimos construyendo</h2>
             <p class="text-muted mb-4">Esta tienda todavía puede crecer en catálogo, logística y experiencia de compra, pero la dirección ya está clara: una plataforma enfocada en gamers, con una identidad consistente y un backend que soporte esa experiencia.</p>
-            <a class="btn btn-success btn-lg px-4" href="/AvanzadaWebProyecto/View/shop/contact.php">Hablar con GameZone</a>
+            <a class="btn btn-success btn-lg px-4" href="/ProyectoLenguajesBaseDeDatos/View/shop/contact.php">Hablar con GameZone</a>
         </div>
     </div>
 </section>

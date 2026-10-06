@@ -6,22 +6,22 @@ if (session_status() === PHP_SESSION_NONE) {
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 
 if (!$usuarioActivo) {
-    header('Location: /AvanzadaWebProyecto/View/auth/login.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
     exit;
 }
 
 $consVenta = $_SESSION['cons_venta_confirmacion'] ?? null;
 
 if (!$consVenta) {
-    header('Location: /AvanzadaWebProyecto/View/shop/shop.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php');
     exit;
 }
 
 // Limpiar para que no se pueda volver a ver la misma confirmación recargando
 unset($_SESSION['cons_venta_confirmacion']);
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Shop/ShopController.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 MostrarHeader([
     'titulo' => 'GameZone | Compra confirmada',
     'navActivo' => 'tienda',
@@ -46,10 +46,10 @@ MostrarHeader([
                     <strong><?php echo htmlspecialchars($usuarioActivo['correoElectronico'], ENT_QUOTES, 'UTF-8'); ?></strong>.
                 </p>
                 <div class="d-flex justify-content-center gap-3">
-                    <a href="/AvanzadaWebProyecto/View/shop/shop.php" class="btn btn-success">
+                    <a href="/ProyectoLenguajesBaseDeDatos/View/shop/shop.php" class="btn btn-success">
                         <i class="fas fa-shopping-bag me-2"></i>Seguir comprando
                     </a>
-                    <a href="/AvanzadaWebProyecto/View/shop/index.php" class="btn btn-outline-secondary">
+                    <a href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php" class="btn btn-outline-secondary">
                         <i class="fas fa-home me-2"></i>Ir al inicio
                     </a>
                 </div>

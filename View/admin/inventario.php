@@ -4,12 +4,12 @@ if (session_status() == PHP_SESSION_NONE) {
 }
 
 if (!isset($_SESSION['usuario']['consecutivoRol']) || $_SESSION['usuario']['consecutivoRol'] != 1) {
-    header("Location: /AvanzadaWebProyecto/View/shop/index.php");
+    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/index.php");
     exit();
 }
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Controller/Inventory/InventarioController.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Inventory/InventarioController.php';
 
 $listaProductos = $productos;
 
@@ -37,7 +37,7 @@ MostrarHeader([
     <div class="card mb-4 shadow-sm">
         <div class="card-header bg-dark text-white"><strong>Registrar Movimiento manual</strong></div>
         <div class="card-body">
-            <form action="/AvanzadaWebProyecto/Controller/Inventory/InventarioController.php" method="POST">
+            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Inventory/InventarioController.php" method="POST">
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label">Seleccionar Producto</label>

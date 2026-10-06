@@ -1,5 +1,5 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
 
     function ObtenerTodosLosProductosModel()
     {
@@ -181,7 +181,7 @@
             return false;
         }
     }
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/EmailService.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/EmailService.php';
 
     function ProcesarCompraCompletaModel($consecutivoUsuario, $correoUsuario, $nombreUsuario, array $productosEnCarrito)
     {

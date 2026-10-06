@@ -1,5 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
 
 class UsuarioModel
 {
@@ -38,36 +38,51 @@ class UsuarioModel
         }
     }
 
-    public function buscarPorCorreo(string $correo): ?array
-    {
-        $connection = null;
+  public function buscarPorCorreo(string $correo): ?array
+{
+    $connection = null;
 
-        try {
-            $connection = OpenDB();
-            $statement  = $connection->prepare('CALL sp_validar_login(?)');
+    try {
+        $connection = OpenDB();
+        
+        $sql = "SELECT u.consecutivo, u.identificacion, u.nombre, u.correoElectronico, 
+                       u.contrasenna, u.requiereCambioContrasenna, u.estado, u.consecutivoRol,
+                       r.descripcion AS rolDescripcion
+                FROM usuario u
+                INNER JOIN rol r ON r.consecutivo = u.consecutivoRol
+                WHERE u.correoElectronico = ?
+                LIMIT 1";
 
-            if (!$statement) {
-                throw new RuntimeException('No fue posible preparar la consulta de inicio de sesión.');
-            }
+        $statement = $connection->prepare($sql);
 
-            $statement->bind_param('s', $correo);
-            $statement->execute();
-            $result = $statement->get_result();
-            $usuario = $result ? $result->fetch_assoc() : null;
-
-            $statement->close();
-            $this->limpiarResultadosPendientes($connection);
-            CloseDB($connection);
-
-            return $usuario ?: null;
-        } catch (Throwable $exception) {
-            if ($connection instanceof mysqli) {
-                CloseDB($connection);
-            }
-            AddError($exception, 'buscarPorCorreo');
-            return null;
+        if (!$statement) {
+            throw new RuntimeException('No fue posible preparar la consulta de inicio de sesión.');
         }
+
+        $statement->bind_param('s', $correo);
+        $statement->execute();
+        $result = $statement->get_result();
+        $usuario = $result ? $result->fetch_assoc() : null;
+
+        $statement->close();
+        CloseDB($connection);
+
+        if ($usuario && !isset($usuario['rolDescripcion'])) {
+            $usuario['rolDescripcion'] = ((int)$usuario['consecutivoRol'] === 1) ? 'Administrador' : 'Cliente';
+        }
+
+        return $usuario ?: null;
+
+    } catch (Throwable $exception) {
+        if ($connection instanceof mysqli) {
+            CloseDB($connection);
+        }
+        if (function_exists('AddError')) {
+            AddError($exception, 'buscarPorCorreo');
+        }
+        return null;
     }
+}
 
     public function buscarParaRecuperacion(string $correo): ?array
     {

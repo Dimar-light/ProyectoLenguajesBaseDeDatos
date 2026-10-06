@@ -19,5 +19,5 @@ if (ini_get('session.use_cookies')) {
 
 session_destroy();
 
-header('Location: /AvanzadaWebProyecto/View/auth/login.php');
+header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
 exit;

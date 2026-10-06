@@ -2,14 +2,14 @@
 
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shared/UtilitarioModel.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/vendor/autoload.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/vendor/autoload.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 
 function redirectToContact(): void
 {
-    header('Location: /AvanzadaWebProyecto/View/shop/contact.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/shop/contact.php');
     exit;
 }
 

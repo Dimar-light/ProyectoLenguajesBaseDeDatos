@@ -7,22 +7,11 @@ function OpenDB()
 {
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-    // Conexión a Azure (producción)
-    $conn = mysqli_init();
-    mysqli_ssl_set($conn, null, null, null, null, null);
-    mysqli_real_connect(
-        $conn,
-        "gamezone.mysql.database.azure.com",
-        "gamezone123",
-        "ProyectoWeb!2026",
-        "gamezonedb",
-        3306,
-        null,
-        MYSQLI_CLIENT_SSL | MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT
-    );
-
-    // Conexión local (XAMPP) — comentada mientras se prueba Azure
-    // $conn = new mysqli("127.0.0.1", "root", "", "GamezoneDB", 3306);
+    // Conexión a gamezonedb en el puerto 3307
+    $conn = new mysqli("127.0.0.1", "root", "", "gamezonedb", 3307);
+    
+    // Asegurar compatibilidad de tildes y caracteres especiales
+    $conn->set_charset("utf8mb4");
 
     return $conn;
 }
@@ -40,7 +29,9 @@ function AddError($error, $accion)
         $conn = OpenDB();
 
         $mensaje = $conn->real_escape_string($error->getMessage());
-        $idUsuario = isset($_SESSION["ConsecutivoUsuario"]) ? $_SESSION["ConsecutivoUsuario"] : 0;
+        
+        // Soporta id_usuario, ConsecutivoUsuario y $_SESSION["usuario"]["consecutivo"]
+        $idUsuario = $_SESSION["id_usuario"] ?? $_SESSION["ConsecutivoUsuario"] ?? $_SESSION["usuario"]["consecutivo"] ?? 0;
 
         $sql = "CALL spRegistrarError('$mensaje', '$accion', '$idUsuario')";
         $conn->query($sql);
@@ -59,11 +50,13 @@ function PublicAssetUrl($ruta)
         return '';
     }
 
-    if (preg_match('/^https?:\/\//i', $ruta) || str_starts_with($ruta, '/AvanzadaWebProyecto/')) {
+    $baseFolder = '/ProyectoLenguajesBaseDeDatos/';
+
+    if (preg_match('/^https?:\/\//i', $ruta) || str_starts_with($ruta, $baseFolder)) {
         return $ruta;
     }
 
-    return '/AvanzadaWebProyecto/public/' . ltrim($ruta, '/');
+    return $baseFolder . 'public/' . ltrim($ruta, '/');
 }
 
 function RegistrarProducto($nombre, $descripcion, $imagen, $precio, $existencia, $existenciaMin, $existenciaMax, $consCategoria, $tipoProducto)
@@ -145,5 +138,4 @@ function ConsultarCategorias()
         return [];
     }
 }
-
 ?>

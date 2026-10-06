@@ -1,5 +1,5 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Shop/InventarioModel.php';
+    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shop/InventarioModel.php';
  
     if(session_status() == PHP_SESSION_NONE)
     {
@@ -8,7 +8,7 @@
 
     if (!isset($_SESSION['usuario']['consecutivoRol']) || $_SESSION['usuario']['consecutivoRol'] != 1) 
     {
-        header("Location: /AvanzadaWebProyecto/View/shop/index.php");
+        header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/index.php");
         exit();
     }
  
@@ -41,7 +41,7 @@
                 if($cantidad > $stockActual)
                 {
                     $_SESSION["error_inventario"] = "No hay stock suficiente. Existencia actual: " . $stockActual;
-                    header("Location: /AvanzadaWebProyecto/View/admin/inventario.php");
+                    header("Location: /ProyectoLenguajesBaseDeDatos/View/admin/inventario.php");
                     exit();
                 }
             }
@@ -63,7 +63,7 @@
             }
         }
 
-        header("Location: /AvanzadaWebProyecto/View/admin/inventario.php");
+        header("Location: /ProyectoLenguajesBaseDeDatos/View/admin/inventario.php");
         exit();
     }
  

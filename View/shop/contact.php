@@ -5,7 +5,7 @@ $usuarioActivo = $_SESSION['usuario'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 
 if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
-    header('Location: /AvanzadaWebProyecto/View/auth/cambiar-contrasenna.php');
+    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
     exit;
 }
 
@@ -16,8 +16,8 @@ $contactOld = $_SESSION['contact_form_old'] ?? [];
 
 unset($_SESSION['contact_form_status'], $_SESSION['contact_form_errors'], $_SESSION['contact_form_old']);
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutExterno.php';
-include_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutExterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
 function oldContactValue(array $oldValues, string $key): string
 {
@@ -147,7 +147,7 @@ if ($usarLayoutInterno) {
                     </div>
                     <?php endif; ?>
 
-                    <form action="/AvanzadaWebProyecto/Controller/Shop/ContactController.php" method="post" role="form">
+                    <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/ContactController.php" method="post" role="form">
                         <div class="row">
                             <div class="form-group col-md-6 mb-3">
                                 <label for="contact-name">Nombre</label>
@@ -260,7 +260,7 @@ if ($usarLayoutInterno) {
 $contactMapScripts = <<<'HTML'
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="/AvanzadaWebProyecto/public/assets/js/contact-map.js"></script>
+    <script src="/ProyectoLenguajesBaseDeDatos/public/assets/js/contact-map.js"></script>
 HTML;
 
 if ($usarLayoutInterno) {

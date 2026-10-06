@@ -2,7 +2,7 @@
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
-require_once $_SERVER['DOCUMENT_ROOT'] . '/AvanzadaWebProyecto/Model/Auth/UsuarioModel.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Auth/UsuarioModel.php';
 
 $usuarioController = new UsuarioController();
 
@@ -35,11 +35,11 @@ class UsuarioController
             $_SESSION['nombre'] = $usuario['nombre'];
             $_SESSION['id_rol'] = $usuario['consecutivoRol'];
 
-            header("Location: /AvanzadaWebProyecto/View/shop/index.php");
+            header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/index.php");
             exit();
         } else {
             $_SESSION['error_login'] = "Correo electrónico o contraseña incorrectos.";
-            header("Location: /AvanzadaWebProyecto/View/auth/login.php");
+            header("Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php");
             exit();
         }
     }
@@ -47,7 +47,7 @@ class UsuarioController
     public function logout()
     {
         session_destroy();
-        header("Location: /AvanzadaWebProyecto/View/shop/index.php");
+        header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/index.php");
         exit();
     }
 }
