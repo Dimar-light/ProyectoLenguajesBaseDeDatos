@@ -1,20 +1,20 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Admin/ProductoController.php';
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Admin/ProductoController.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
-    function LimpiarTexto($valor)
-    {
-        return htmlspecialchars($valor ?? '', ENT_QUOTES, 'UTF-8');
-    }
+function LimpiarTexto($valor)
+{
+    return htmlspecialchars($valor ?? '', ENT_QUOTES, 'UTF-8');
+}
 
-    MostrarHeader([
-        'titulo' => 'GameZone | Gestión de productos',
-        'navActivo' => 'admin-productos',
-        'extraHead' => '
+MostrarHeader([
+    'titulo' => 'GameZone | Gestión de productos',
+    'navActivo' => 'admin-productos',
+    'extraHead' => '
     <link rel="apple-touch-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/apple-icon.png">
     <link rel="shortcut icon" type="image/x-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/favicon.ico">
     <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/login.css">',
-    ]);
+]);
 ?>
 <main class="login-page">
     <section class="login-section align-items-start">
@@ -34,16 +34,15 @@
             </div>
 
             <?php
-                if(isset($_POST["Mensaje"]))
-                {
-                    $tipoMensaje = isset($_POST["TipoMensaje"])
-                        ? $_POST["TipoMensaje"]
-                        : "danger";
+            if (isset($_POST["Mensaje"])) {
+                $tipoMensaje = isset($_POST["TipoMensaje"])
+                    ? $_POST["TipoMensaje"]
+                    : "danger";
 
-                    echo '<div class="alert alert-' . $tipoMensaje . ' text-center">'
-                         . LimpiarTexto($_POST["Mensaje"])
-                         . '</div>';
-                }
+                echo '<div class="alert alert-' . $tipoMensaje . ' text-center">'
+                    . LimpiarTexto($_POST["Mensaje"])
+                    . '</div>';
+            }
             ?>
 
             <div class="row g-4">
@@ -52,130 +51,100 @@
 
                     <div class="login-card">
 
-                        <?php if($productoEditar != null): ?>
+                        <?php if ($productoEditar != null): ?>
 
                             <h2 class="h5 fw-bold mb-3">
                                 Editar producto
                             </h2>
 
                             <form action="" method="post">
+                                <?php echo CampoCSRF(); ?>
 
-                                <input
-                                    type="hidden"
-                                    name="consProducto"
-                                    value="<?php echo (int)$productoEditar["cons_producto"]; ?>">
+                                <input type="hidden" name="consProducto"
+                                    value="<?php echo (int) $productoEditar["cons_producto"]; ?>">
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="nombre"
-                                        class="form-label">
+                                    <label for="nombre" class="form-label">
 
                                         Nombre
 
                                     </label>
 
-                                    <input
-                                        id="nombre"
-                                        name="nombre"
-                                        type="text"
-                                        class="form-control"
-                                        value="<?php echo LimpiarTexto($productoEditar["nombre_producto"]); ?>"
-                                        required>
+                                    <input id="nombre" name="nombre" type="text" class="form-control"
+                                        value="<?php echo LimpiarTexto($productoEditar["nombre_producto"]); ?>" required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="descripcion"
-                                        class="form-label">
+                                    <label for="descripcion" class="form-label">
 
                                         Descripción
 
                                     </label>
 
-                                    <textarea
-                                        id="descripcion"
-                                        name="descripcion"
-                                        class="form-control"
-                                        rows="3"
+                                    <textarea id="descripcion" name="descripcion" class="form-control" rows="3"
                                         required><?php echo LimpiarTexto($productoEditar["descripcion_producto"]); ?></textarea>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="imagen"
-                                        class="form-label">
+                                    <label for="imagen" class="form-label">
 
                                         Imagen
 
                                     </label>
 
-                                    <input
-                                        id="imagen"
-                                        name="imagen"
-                                        type="text"
-                                        class="form-control"
+                                    <input id="imagen" name="imagen" type="text" class="form-control"
                                         value="<?php echo LimpiarTexto($productoEditar["imagen"]); ?>"
-                                        placeholder="assets/img/shop_01.jpg"
-                                        required>
+                                        placeholder="https://ejemplo.com/imagen.jpg o assets/img/shop_01.jpg" required>
+
+                                    <small class="form-text text-muted">Pega la URL directa de una imagen (https://) o una ruta local dentro de public/.</small>
+                                    <div class="mt-2" data-imagen-preview hidden>
+                                        <img data-imagen-preview-img alt="Vista previa del producto"
+                                            style="width:100%; max-width:230px; height:160px; object-fit:contain; border:1px solid #ddd; border-radius:8px; background:#fff;">
+                                        <div class="small mt-1" data-imagen-preview-mensaje aria-live="polite"></div>
+                                    </div>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="precio"
-                                        class="form-label">
+                                    <label for="precio" class="form-label">
 
                                         Precio
 
                                     </label>
 
-                                    <input
-                                        id="precio"
-                                        name="precio"
-                                        type="number"
-                                        step="0.01"
-                                        min="0.01"
-                                        class="form-control"
-                                        value="<?php echo LimpiarTexto($productoEditar["precio"]); ?>"
+                                    <input id="precio" name="precio" type="number" step="0.01" min="0.01"
+                                        class="form-control" value="<?php echo LimpiarTexto($productoEditar["precio"]); ?>"
                                         required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="consCategoria"
-                                        class="form-label">
+                                    <label for="consCategoria" class="form-label">
 
                                         Categoría
 
                                     </label>
 
-                                    <select
-                                        id="consCategoria"
-                                        name="consCategoria"
-                                        class="form-control"
-                                        required>
+                                    <select id="consCategoria" name="consCategoria" class="form-control" required>
 
                                         <option value="">
                                             Seleccione una categoría
                                         </option>
 
-                                        <?php foreach($categorias as $categoria): ?>
+                                        <?php foreach ($categorias as $categoria): ?>
 
-                                            <option
-                                                value="<?php echo (int)$categoria["cons_categoria"]; ?>"
-                                                <?php
-                                                    echo (int)$productoEditar["cons_categoria"] == (int)$categoria["cons_categoria"]
-                                                        ? "selected"
-                                                        : "";
-                                                ?>>
+                                            <option value="<?php echo (int) $categoria["cons_categoria"]; ?>" <?php
+                                               echo (int) $productoEditar["cons_categoria"] == (int) $categoria["cons_categoria"]
+                                                   ? "selected"
+                                                   : "";
+                                               ?>>
 
                                                 <?php echo LimpiarTexto($categoria["nombre_categoria"]); ?>
 
@@ -189,43 +158,33 @@
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="tipoProducto"
-                                        class="form-label">
+                                    <label for="tipoProducto" class="form-label">
 
                                         Tipo de producto
 
                                     </label>
 
-                                    <select
-                                        id="tipoProducto"
-                                        name="tipoProducto"
-                                        class="form-control"
-                                        required>
+                                    <select id="tipoProducto" name="tipoProducto" class="form-control" required>
 
                                         <option value="">
                                             Seleccione un tipo
                                         </option>
 
-                                        <option
-                                            value="Videojuego"
-                                            <?php
-                                                echo $productoEditar["tipo_producto"] == "Videojuego"
-                                                    ? "selected"
-                                                    : "";
-                                            ?>>
+                                        <option value="Videojuego" <?php
+                                        echo $productoEditar["tipo_producto"] == "Videojuego"
+                                            ? "selected"
+                                            : "";
+                                        ?>>
 
                                             Videojuego
 
                                         </option>
 
-                                        <option
-                                            value="Hardware"
-                                            <?php
-                                                echo $productoEditar["tipo_producto"] == "Hardware"
-                                                    ? "selected"
-                                                    : "";
-                                            ?>>
+                                        <option value="Hardware" <?php
+                                        echo $productoEditar["tipo_producto"] == "Hardware"
+                                            ? "selected"
+                                            : "";
+                                        ?>>
 
                                             Hardware
 
@@ -239,81 +198,54 @@
 
                                     <div class="col-4 mb-3">
 
-                                        <label
-                                            for="existencia"
-                                            class="form-label">
+                                        <label for="existencia" class="form-label">
 
                                             Existencia
 
                                         </label>
 
-                                        <input
-                                            id="existencia"
-                                            name="existencia"
-                                            type="number"
-                                            min="0"
-                                            class="form-control"
-                                            value="<?php echo (int)$productoEditar["existencia"]; ?>"
-                                            required>
+                                        <input id="existencia" name="existencia" type="number" min="0" class="form-control"
+                                            value="<?php echo (int) $productoEditar["existencia"]; ?>" required>
 
                                     </div>
 
                                     <div class="col-4 mb-3">
 
-                                        <label
-                                            for="existenciaMin"
-                                            class="form-label">
+                                        <label for="existenciaMin" class="form-label">
 
                                             Mín.
 
                                         </label>
 
-                                        <input
-                                            id="existenciaMin"
-                                            name="existenciaMin"
-                                            type="number"
-                                            min="0"
+                                        <input id="existenciaMin" name="existenciaMin" type="number" min="0"
                                             class="form-control"
-                                            value="<?php echo (int)$productoEditar["existenciaMin"]; ?>"
-                                            required>
+                                            value="<?php echo (int) $productoEditar["existenciaMin"]; ?>" required>
 
                                     </div>
 
                                     <div class="col-4 mb-3">
 
-                                        <label
-                                            for="existenciaMax"
-                                            class="form-label">
+                                        <label for="existenciaMax" class="form-label">
 
                                             Máx.
 
                                         </label>
 
-                                        <input
-                                            id="existenciaMax"
-                                            name="existenciaMax"
-                                            type="number"
-                                            min="0"
+                                        <input id="existenciaMax" name="existenciaMax" type="number" min="0"
                                             class="form-control"
-                                            value="<?php echo (int)$productoEditar["existenciaMax"]; ?>"
-                                            required>
+                                            value="<?php echo (int) $productoEditar["existenciaMax"]; ?>" required>
 
                                     </div>
 
                                 </div>
 
-                                <button
-                                    name="btnActualizarProducto"
-                                    type="submit"
-                                    class="btn btn-success w-100">
+                                <button name="btnActualizarProducto" type="submit" class="btn btn-success w-100">
 
                                     Guardar cambios
 
                                 </button>
 
-                                <a
-                                    href="admin-productos.php"
-                                    class="btn btn-outline-secondary w-100 mt-2">
+                                <a href="admin-productos.php" class="btn btn-outline-secondary w-100 mt-2">
 
                                     Cancelar
 
@@ -328,43 +260,31 @@
                             </h2>
 
                             <form action="" method="post">
+                                <?php echo CampoCSRF(); ?>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="nombre"
-                                        class="form-label">
+                                    <label for="nombre" class="form-label">
 
                                         Nombre
 
                                     </label>
 
-                                    <input
-                                        id="nombre"
-                                        name="nombre"
-                                        type="text"
-                                        class="form-control"
+                                    <input id="nombre" name="nombre" type="text" class="form-control"
                                         placeholder="Nombre del producto"
-                                        value="<?php echo LimpiarTexto($_POST["nombre"] ?? ""); ?>"
-                                        required>
+                                        value="<?php echo LimpiarTexto($_POST["nombre"] ?? ""); ?>" required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="descripcion"
-                                        class="form-label">
+                                    <label for="descripcion" class="form-label">
 
                                         Descripción
 
                                     </label>
 
-                                    <textarea
-                                        id="descripcion"
-                                        name="descripcion"
-                                        class="form-control"
-                                        rows="3"
+                                    <textarea id="descripcion" name="descripcion" class="form-control" rows="3"
                                         placeholder="Descripción del producto"
                                         required><?php echo LimpiarTexto($_POST["descripcion"] ?? ""); ?></textarea>
 
@@ -372,77 +292,60 @@
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="imagen"
-                                        class="form-label">
+                                    <label for="imagen" class="form-label">
 
                                         Imagen
 
                                     </label>
 
-                                    <input
-                                        id="imagen"
-                                        name="imagen"
-                                        type="text"
-                                        class="form-control"
-                                        placeholder="assets/img/shop_01.jpg"
-                                        value="<?php echo LimpiarTexto($_POST["imagen"] ?? ""); ?>"
-                                        required>
+                                    <input id="imagen" name="imagen" type="text" class="form-control"
+                                        placeholder="https://ejemplo.com/imagen.jpg o assets/img/shop_01.jpg"
+                                        value="<?php echo LimpiarTexto($_POST["imagen"] ?? ""); ?>" required>
+
+                                    <small class="form-text text-muted">Pega la URL directa de una imagen (https://) o una ruta local dentro de public/.</small>
+                                    <div class="mt-2" data-imagen-preview hidden>
+                                        <img data-imagen-preview-img alt="Vista previa del producto"
+                                            style="width:100%; max-width:230px; height:160px; object-fit:contain; border:1px solid #ddd; border-radius:8px; background:#fff;">
+                                        <div class="small mt-1" data-imagen-preview-mensaje aria-live="polite"></div>
+                                    </div>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="precio"
-                                        class="form-label">
+                                    <label for="precio" class="form-label">
 
                                         Precio
 
                                     </label>
 
-                                    <input
-                                        id="precio"
-                                        name="precio"
-                                        type="number"
-                                        step="0.01"
-                                        min="0.01"
-                                        class="form-control"
-                                        placeholder="0.00"
-                                        value="<?php echo LimpiarTexto($_POST["precio"] ?? ""); ?>"
-                                        required>
+                                    <input id="precio" name="precio" type="number" step="0.01" min="0.01"
+                                        class="form-control" placeholder="0.00"
+                                        value="<?php echo LimpiarTexto($_POST["precio"] ?? ""); ?>" required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="consCategoria"
-                                        class="form-label">
+                                    <label for="consCategoria" class="form-label">
 
                                         Categoría
 
                                     </label>
 
-                                    <select
-                                        id="consCategoria"
-                                        name="consCategoria"
-                                        class="form-control"
-                                        required>
+                                    <select id="consCategoria" name="consCategoria" class="form-control" required>
 
                                         <option value="">
                                             Seleccione una categoría
                                         </option>
 
-                                        <?php foreach($categorias as $categoria): ?>
+                                        <?php foreach ($categorias as $categoria): ?>
 
-                                            <option
-                                                value="<?php echo (int)$categoria["cons_categoria"]; ?>"
-                                                <?php
-                                                    echo ($_POST["consCategoria"] ?? "") == $categoria["cons_categoria"]
-                                                        ? "selected"
-                                                        : "";
-                                                ?>>
+                                            <option value="<?php echo (int) $categoria["cons_categoria"]; ?>" <?php
+                                               echo ($_POST["consCategoria"] ?? "") == $categoria["cons_categoria"]
+                                                   ? "selected"
+                                                   : "";
+                                               ?>>
 
                                                 <?php echo LimpiarTexto($categoria["nombre_categoria"]); ?>
 
@@ -456,43 +359,33 @@
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="tipoProducto"
-                                        class="form-label">
+                                    <label for="tipoProducto" class="form-label">
 
                                         Tipo de producto
 
                                     </label>
 
-                                    <select
-                                        id="tipoProducto"
-                                        name="tipoProducto"
-                                        class="form-control"
-                                        required>
+                                    <select id="tipoProducto" name="tipoProducto" class="form-control" required>
 
                                         <option value="">
                                             Seleccione un tipo
                                         </option>
 
-                                        <option
-                                            value="Videojuego"
-                                            <?php
-                                                echo ($_POST["tipoProducto"] ?? "") == "Videojuego"
-                                                    ? "selected"
-                                                    : "";
-                                            ?>>
+                                        <option value="Videojuego" <?php
+                                        echo ($_POST["tipoProducto"] ?? "") == "Videojuego"
+                                            ? "selected"
+                                            : "";
+                                        ?>>
 
                                             Videojuego
 
                                         </option>
 
-                                        <option
-                                            value="Hardware"
-                                            <?php
-                                                echo ($_POST["tipoProducto"] ?? "") == "Hardware"
-                                                    ? "selected"
-                                                    : "";
-                                            ?>>
+                                        <option value="Hardware" <?php
+                                        echo ($_POST["tipoProducto"] ?? "") == "Hardware"
+                                            ? "selected"
+                                            : "";
+                                        ?>>
 
                                             Hardware
 
@@ -506,73 +399,48 @@
 
                                     <div class="col-4 mb-3">
 
-                                        <label
-                                            for="existencia"
-                                            class="form-label">
+                                        <label for="existencia" class="form-label">
 
                                             Existencia
 
                                         </label>
 
-                                        <input
-                                            id="existencia"
-                                            name="existencia"
-                                            type="number"
-                                            min="0"
-                                            class="form-control"
-                                            value="<?php echo LimpiarTexto($_POST["existencia"] ?? ""); ?>"
-                                            required>
+                                        <input id="existencia" name="existencia" type="number" min="0" class="form-control"
+                                            value="<?php echo LimpiarTexto($_POST["existencia"] ?? ""); ?>" required>
 
                                     </div>
 
                                     <div class="col-4 mb-3">
 
-                                        <label
-                                            for="existenciaMin"
-                                            class="form-label">
+                                        <label for="existenciaMin" class="form-label">
 
                                             Mín.
 
                                         </label>
 
-                                        <input
-                                            id="existenciaMin"
-                                            name="existenciaMin"
-                                            type="number"
-                                            min="0"
+                                        <input id="existenciaMin" name="existenciaMin" type="number" min="0"
                                             class="form-control"
-                                            value="<?php echo LimpiarTexto($_POST["existenciaMin"] ?? ""); ?>"
-                                            required>
+                                            value="<?php echo LimpiarTexto($_POST["existenciaMin"] ?? ""); ?>" required>
 
                                     </div>
 
                                     <div class="col-4 mb-3">
 
-                                        <label
-                                            for="existenciaMax"
-                                            class="form-label">
+                                        <label for="existenciaMax" class="form-label">
 
                                             Máx.
 
                                         </label>
 
-                                        <input
-                                            id="existenciaMax"
-                                            name="existenciaMax"
-                                            type="number"
-                                            min="0"
+                                        <input id="existenciaMax" name="existenciaMax" type="number" min="0"
                                             class="form-control"
-                                            value="<?php echo LimpiarTexto($_POST["existenciaMax"] ?? ""); ?>"
-                                            required>
+                                            value="<?php echo LimpiarTexto($_POST["existenciaMax"] ?? ""); ?>" required>
 
                                     </div>
 
                                 </div>
 
-                                <button
-                                    name="btnRegistrarProducto"
-                                    type="submit"
-                                    class="btn btn-success w-100">
+                                <button name="btnRegistrarProducto" type="submit" class="btn btn-success w-100">
 
                                     Registrar producto
 
@@ -614,13 +482,11 @@
 
                                 <tbody>
 
-                                    <?php if(count($productos) == 0): ?>
+                                    <?php if (count($productos) == 0): ?>
 
                                         <tr>
 
-                                            <td
-                                                colspan="7"
-                                                class="text-center text-muted">
+                                            <td colspan="7" class="text-center text-muted">
 
                                                 No hay productos registrados.
 
@@ -630,16 +496,15 @@
 
                                     <?php endif; ?>
 
-                                    <?php foreach($productos as $producto): ?>
+                                    <?php foreach ($productos as $producto): ?>
 
                                         <tr>
 
                                             <td>
 
-                                                <?php if($producto["imagen"] != ""): ?>
+                                                <?php if ($producto["imagen"] != ""): ?>
 
-                                                    <img
-                                                        src="<?php echo LimpiarTexto(PublicAssetUrl($producto["imagen"])); ?>"
+                                                    <img src="<?php echo LimpiarTexto(PublicAssetUrl($producto["imagen"])); ?>"
                                                         alt="Producto"
                                                         style="width:55px; height:55px; object-fit:cover; border-radius:8px;">
 
@@ -675,23 +540,23 @@
 
                                             <td>
 
-                                                ₡<?php echo number_format((float)$producto["precio"], 2); ?>
+                                                ₡<?php echo number_format((float) $producto["precio"], 2); ?>
 
                                             </td>
 
                                             <td>
 
-                                                <?php echo (int)$producto["existencia"]; ?>
+                                                <?php echo (int) $producto["existencia"]; ?>
 
                                                 <br>
 
                                                 <small class="text-muted">
 
-                                                    Min: <?php echo (int)$producto["existenciaMin"]; ?>
+                                                    Min: <?php echo (int) $producto["existenciaMin"]; ?>
 
                                                     |
 
-                                                    Max: <?php echo (int)$producto["existenciaMax"]; ?>
+                                                    Max: <?php echo (int) $producto["existenciaMax"]; ?>
 
                                                 </small>
 
@@ -699,7 +564,7 @@
 
                                             <td>
 
-                                                <?php if($producto["estado"] == "Activo"): ?>
+                                                <?php if ($producto["estado"] == "Activo"): ?>
 
                                                     <span class="badge bg-success">
                                                         Activo
@@ -717,19 +582,13 @@
 
                                             <td class="text-end">
 
-                                                <form
-                                                    action=""
-                                                    method="post"
-                                                    class="d-inline">
+                                                <form action="" method="post" class="d-inline">
+                                                    <?php echo CampoCSRF(); ?>
 
-                                                    <input
-                                                        type="hidden"
-                                                        name="consProducto"
-                                                        value="<?php echo (int)$producto["cons_producto"]; ?>">
+                                                    <input type="hidden" name="consProducto"
+                                                        value="<?php echo (int) $producto["cons_producto"]; ?>">
 
-                                                    <button
-                                                        name="btnEditarProducto"
-                                                        type="submit"
+                                                    <button name="btnEditarProducto" type="submit"
                                                         class="btn btn-sm btn-outline-primary">
 
                                                         Editar
@@ -738,26 +597,16 @@
 
                                                 </form>
 
-                                                <?php if($producto["estado"] == "Activo"): ?>
+                                                <?php if ($producto["estado"] == "Activo"): ?>
 
-                                                    <form
-                                                        action=""
-                                                        method="post"
-                                                        class="d-inline">
+                                                    <form action="" method="post" class="d-inline">
+                                                        <?php echo CampoCSRF(); ?>
+                                                        <input type="hidden" name="consProducto"
+                                                            value="<?php echo (int) $producto["cons_producto"]; ?>">
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="consProducto"
-                                                            value="<?php echo (int)$producto["cons_producto"]; ?>">
+                                                        <input type="hidden" name="estado" value="Inactivo">
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="estado"
-                                                            value="Inactivo">
-
-                                                        <button
-                                                            name="btnCambiarEstadoProducto"
-                                                            type="submit"
+                                                        <button name="btnCambiarEstadoProducto" type="submit"
                                                             class="btn btn-sm btn-outline-danger">
 
                                                             Inactivar
@@ -768,24 +617,15 @@
 
                                                 <?php else: ?>
 
-                                                    <form
-                                                        action=""
-                                                        method="post"
-                                                        class="d-inline">
+                                                    <form action="" method="post" class="d-inline">
+                                                        <?php echo CampoCSRF(); ?>
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="consProducto"
-                                                            value="<?php echo (int)$producto["cons_producto"]; ?>">
+                                                        <input type="hidden" name="consProducto"
+                                                            value="<?php echo (int) $producto["cons_producto"]; ?>">
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="estado"
-                                                            value="Activo">
+                                                        <input type="hidden" name="estado" value="Activo">
 
-                                                        <button
-                                                            name="btnCambiarEstadoProducto"
-                                                            type="submit"
+                                                        <button name="btnCambiarEstadoProducto" type="submit"
                                                             class="btn btn-sm btn-outline-success">
 
                                                             Activar
@@ -818,5 +658,53 @@
 
     </section>
 </main>
+
+
+<script>
+(function () {
+    const base = '/ProyectoLenguajesBaseDeDatos/';
+    document.querySelectorAll('input[name="imagen"]').forEach(function (campo) {
+        const contenedor = campo.closest('.mb-3');
+        const vista = contenedor.querySelector('[data-imagen-preview]');
+        const img = contenedor.querySelector('[data-imagen-preview-img]');
+        const mensaje = contenedor.querySelector('[data-imagen-preview-mensaje]');
+        let solicitud = 0;
+
+        function actualizar() {
+            const valor = campo.value.trim();
+            const actual = ++solicitud;
+            img.removeAttribute('src');
+            mensaje.textContent = '';
+            vista.hidden = !valor;
+            if (!valor) return;
+
+            let url;
+            if (/^https?:\/\//i.test(valor)) {
+                url = valor;
+            } else if (valor.startsWith(base)) {
+                url = valor;
+            } else if (/^(?:assets|public)\//i.test(valor)) {
+                url = base + (valor.startsWith('public/') ? '' : 'public/') + valor;
+            } else {
+                mensaje.textContent = 'Usa una URL http(s) o una ruta como assets/img/imagen.jpg';
+                return;
+            }
+
+            img.onload = function () {
+                if (actual === solicitud) mensaje.textContent = 'Vista previa disponible.';
+            };
+            img.onerror = function () {
+                if (actual === solicitud) {
+                    mensaje.textContent = 'No se pudo cargar la imagen. Revisa la dirección.';
+                    img.removeAttribute('src');
+                }
+            };
+            img.src = url;
+        }
+        campo.addEventListener('input', actualizar);
+        actualizar();
+    });
+})();
+</script>
 
 <?php MostrarFooter(); ?>

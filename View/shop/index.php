@@ -1,9 +1,18 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+IniciarSesionSegura();
 
 include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
 
 $categoriasPorNombre = ObtenerMapaCategoriasTienda();
+$productosDestacados = array_slice(
+    array_values(array_filter(
+        ObtenerProductosActivosTienda(),
+        static fn(array $producto): bool => (int) ($producto['cons_producto'] ?? 0) > 0
+    )),
+    0,
+    3
+);
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
 
@@ -43,7 +52,7 @@ if ($usarLayoutInterno) {
                 <div class="row p-5">
                     <div class="mx-auto col-md-8 col-lg-6 order-lg-last">
                         <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/floating-control.png" alt=""
-                            style="width: 408px; height: 408px; object-fit: contain;">
+                            style="width: 100%; max-width: 408px; height: auto; max-height: 408px; object-fit: contain;">
                     </div>
                     <div class="col-lg-6 mb-0 d-flex align-items-center">
                         <div class="text-align-left align-self-center">
@@ -54,7 +63,7 @@ if ($usarLayoutInterno) {
                                 rendimiento.
                                 Equipa tu espacio con productos pensados para competir, disfrutar y llevar cada
                                 partida
-                                al siguiente nivel con tecnologia confiable y diseños modernos.
+                                al siguiente nivel con tecnología confiable y diseños modernos.
                             </p>
                         </div>
                     </div>
@@ -66,15 +75,15 @@ if ($usarLayoutInterno) {
                 <div class="row p-5">
                     <div class="mx-auto col-md-8 col-lg-6 order-lg-last">
                         <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/gaming-headset.png" alt=""
-                            style="width: 408px; height: 408px; object-fit: contain;">
+                            style="width: 100%; max-width: 408px; height: auto; max-height: 408px; object-fit: contain;">
                     </div>
                     <div class="col-lg-6 mb-0 d-flex align-items-center">
                         <div class="text-align-left">
                             <h1 class="h1">Audio inmersivo para cada partida</h1>
-                            <h3 class="h2">Headsets con sonido preciso y microfonos claros</h3>
+                            <h3 class="h2">Headsets con sonido preciso y micrófonos claros</h3>
                             <p>
-                                Mejora la comunicacion con tu escuadra y siente cada detalle del juego con headsets
-                                comodos, potentes y compatibles con PC, PlayStation, Xbox y Nintendo Switch.
+                                Mejora la comunicación con tu escuadra y siente cada detalle del juego con headsets
+                                cómodos, potentes y compatibles con PC, PlayStation, Xbox y Nintendo Switch.
                             </p>
                         </div>
                     </div>
@@ -86,15 +95,15 @@ if ($usarLayoutInterno) {
                 <div class="row p-5">
                     <div class="mx-auto col-md-8 col-lg-6 order-lg-last">
                         <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/mario.png" alt=""
-                            style="width: 408px; height: 408px; object-fit: contain;">
+                            style="width: 100%; max-width: 408px; height: auto; max-height: 408px; object-fit: contain;">
                     </div>
                     <div class="col-lg-6 mb-0 d-flex align-items-center">
                         <div class="text-align-left">
                             <h1 class="h1">Control total en cada movimiento</h1>
-                            <h3 class="h2">Mandos y perifericos para jugar sin limites</h3>
+                            <h3 class="h2">Mandos y periféricos para jugar sin límites</h3>
                             <p>
-                                Encuentra controles ergonomicos, teclados mecanicos, mouse gamers y accesorios que
-                                responden con precision en sesiones casuales o competencias intensas.
+                                Encuentra controles ergonómicos, teclados mecánicos, mouse gamers y accesorios que
+                                responden con precisión en sesiones casuales o competencias intensas.
                             </p>
                         </div>
                     </div>
@@ -114,151 +123,112 @@ if ($usarLayoutInterno) {
 <!-- End Banner Hero -->
 
 
-<!-- Start Categories of The Month -->
+<!-- Categorías destacadas: corresponden al catálogo real de Oracle -->
 <section class="container py-5">
     <?php
-        $categoriaVideojuegos = $categoriasPorNombre['videojuegos']['id'] ?? 0;
-        $categoriaAccesorios = $categoriasPorNombre['accesorios']['id'] ?? 0;
-        $categoriaConsolas = $categoriasPorNombre['consolas']['id'] ?? 0;
+    // Se admiten ambas formas para coincidir con el nombre registrado en Oracle.
+    $categoriaVideojuegos = (int) ($categoriasPorNombre['videojuego']['id']
+        ?? $categoriasPorNombre['videojuegos']['id'] ?? 0);
+    $categoriaHardware = (int) ($categoriasPorNombre['hardware']['id'] ?? 0);
+    $urlVideojuegos = $categoriaVideojuegos > 0
+        ? 'shop.php?categoria=' . $categoriaVideojuegos : 'shop.php';
+    $urlHardware = $categoriaHardware > 0
+        ? 'shop.php?categoria=' . $categoriaHardware : 'shop.php';
     ?>
     <div class="row text-center pt-3">
         <div class="col-lg-6 m-auto">
-            <h1 class="h1">Categorias destacadas</h1>
-            <p>
-                Selecciona entre nuestras lineas mas buscadas y arma un ecosistema gamer completo con productos
-                pensados para rendimiento, comodidad y estilo.
-            </p>
+            <h1 class="h1">Explora GameZone</h1>
+            <p>Encuentra videojuegos, hardware y todos los productos disponibles en nuestra tienda.</p>
         </div>
     </div>
     <div class="row">
-        <div class="col-12 col-md-4 p-5 mt-3">
-            <a href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>"><img
-                    src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category3.jpg"
-                    class="rounded-circle img-fluid border"></a>
+        <div class="col-12 col-md-4 p-4 mt-3 gz-category">
+            <a href="<?php echo $urlVideojuegos; ?>">
+                <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category3.jpg"
+                     class="rounded-circle img-fluid border" alt="Videojuegos">
+            </a>
             <h5 class="text-center mt-3 mb-3">Videojuegos</h5>
-            <p class="text-center"><a class="btn btn-success"
-                    href="shop.php<?php echo $categoriaVideojuegos > 0 ? '?categoria=' . $categoriaVideojuegos : ''; ?>">Ver
-                    catalogo</a></p>
+            <p class="text-center"><a class="btn btn-success" href="<?php echo $urlVideojuegos; ?>">Ver catálogo</a></p>
         </div>
-        <div class="col-12 col-md-4 p-5 mt-3">
-            <a href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>"><img
-                    src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category2.jpg"
-                    class="rounded-circle img-fluid border"></a>
-            <h2 class="h5 text-center mt-3 mb-3">Accesorios</h2>
-            <p class="text-center"><a class="btn btn-success"
-                    href="shop.php<?php echo $categoriaAccesorios > 0 ? '?categoria=' . $categoriaAccesorios : ''; ?>">Ver
-                    catalogo</a></p>
+        <div class="col-12 col-md-4 p-4 mt-3 gz-category">
+            <a href="<?php echo $urlHardware; ?>">
+                <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category2.png"
+                     class="rounded-circle img-fluid border" alt="Hardware gamer">
+            </a>
+            <h2 class="h5 text-center mt-3 mb-3">Hardware</h2>
+            <p class="text-center"><a class="btn btn-success" href="<?php echo $urlHardware; ?>">Ver catálogo</a></p>
         </div>
-        <div class="col-12 col-md-4 p-5 mt-3">
-            <a href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>"><img
-                    src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category1.jpg"
-                    class="rounded-circle img-fluid border"></a>
-            <h2 class="h5 text-center mt-3 mb-3">Consolas</h2>
-            <p class="text-center"><a class="btn btn-success"
-                    href="shop.php<?php echo $categoriaConsolas > 0 ? '?categoria=' . $categoriaConsolas : ''; ?>">Ver
-                    catalogo</a></p>
+        <div class="col-12 col-md-4 p-4 mt-3 gz-category">
+            <a href="shop.php">
+                <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/category1.png"
+                     class="rounded-circle img-fluid border" alt="Todos los productos gamer">
+            </a>
+            <h2 class="h5 text-center mt-3 mb-3">Ver todo</h2>
+            <p class="text-center"><a class="btn btn-success" href="shop.php">Ver catálogo</a></p>
         </div>
     </div>
 </section>
-<!-- End Categories of The Month -->
+<!-- Fin categorías destacadas -->
 
 
-<!-- Start Featured Product -->
+<!-- Productos destacados obtenidos desde Oracle -->
 <section class="bg-light">
     <div class="container py-5">
         <div class="row text-center py-3">
-            <div class="col-lg-6 m-auto">
+            <div class="col-lg-7 m-auto">
                 <h1 class="h1">Productos destacados</h1>
-                <p>
-                    Una seleccion de productos ideales para renovar tu setup, mejorar tu experiencia de juego y
-                    mantenerte conectado con lo ultimo en tecnologia gamer.
-                </p>
+                <p>Descubre algunos de los productos disponibles en GameZone.</p>
             </div>
         </div>
-        <div class="row">
-            <div class="col-12 col-md-4 mb-4">
-                <div class="card h-100">
-                    <a href="shop-single.php">
-                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/feature_producto_01.jpg" class="card-img-top"
-                            alt="...">
-                    </a>
-                    <div class="card-body">
-                        <ul class="list-unstyled d-flex justify-content-between">
-                            <li>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-muted fa fa-star"></i>
-                                <i class="text-muted fa fa-star"></i>
-                            </li>
-                            <li class="text-muted text-right">$59.99</li>
-                        </ul>
-                        <a href="shop-single.php" class="h2 text-decoration-none text-dark">Control inalambrico
-                            Pro</a>
-                        <p class="card-text">
-                            Diseno ergonomico, gatillos sensibles y bateria de larga duracion para partidas fluidas
-                            en consola o PC.
-                        </p>
-                        <p class="text-muted">Resenas (24)</p>
-                    </div>
-                </div>
+
+        <?php if (empty($productosDestacados)): ?>
+            <div class="alert alert-info text-center" role="status">
+                No hay productos destacados disponibles en este momento.
+                <a href="shop.php" class="alert-link">Explorar catálogo</a>
             </div>
-            <div class="col-12 col-md-4 mb-4">
-                <div class="card h-100">
-                    <a href="shop-single.php">
-                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/feature_producto_02.jpg" class="card-img-top"
-                            alt="...">
-                    </a>
-                    <div class="card-body">
-                        <ul class="list-unstyled d-flex justify-content-between">
-                            <li>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-muted fa fa-star"></i>
-                                <i class="text-muted fa fa-star"></i>
-                            </li>
-                            <li class="text-muted text-right">$89.99</li>
-                        </ul>
-                        <a href="shop-single.php" class="h2 text-decoration-none text-dark">Headset surround X7</a>
-                        <p class="card-text">
-                            Audio envolvente, microfono con cancelacion de ruido y almohadillas acolchadas para
-                            sesiones largas.
-                        </p>
-                        <p class="text-muted">Resenas (48)</p>
+        <?php else: ?>
+            <div class="row justify-content-center">
+                <?php foreach ($productosDestacados as $producto): ?>
+                    <?php
+                    $idProducto = (int) $producto['cons_producto'];
+                    $nombreProducto = htmlspecialchars((string) ($producto['nombre_producto'] ?? ''), ENT_QUOTES, 'UTF-8');
+                    $descripcionProducto = htmlspecialchars((string) ($producto['descripcion_producto'] ?? ''), ENT_QUOTES, 'UTF-8');
+                    $imagenProducto = htmlspecialchars(
+                        PublicAssetUrl((string) ($producto['imagen'] ?? '')),
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+                    $urlDetalle = 'shop-single.php?id=' . $idProducto;
+                    ?>
+                    <div class="col-12 col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 gz-featured-card">
+                            <a href="<?php echo $urlDetalle; ?>">
+                                <img src="<?php echo $imagenProducto; ?>"
+                                     class="card-img-top"
+                                     alt="<?php echo $nombreProducto; ?>"
+                                     loading="lazy">
+                            </a>
+                            <div class="card-body d-flex flex-column">
+                                <a href="<?php echo $urlDetalle; ?>"
+                                   class="h3 text-decoration-none text-dark">
+                                    <?php echo $nombreProducto; ?>
+                                </a>
+                                <p class="card-text flex-grow-1"><?php echo $descripcionProducto; ?></p>
+                                <p class="text-success fw-bold mb-3">
+                                    &#x20A1;<?php echo number_format((float) ($producto['precio'] ?? 0), 2); ?>
+                                </p>
+                                <a href="<?php echo $urlDetalle; ?>" class="btn btn-success mt-auto">
+                                    Ver producto
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                <?php endforeach; ?>
             </div>
-            <div class="col-12 col-md-4 mb-4">
-                <div class="card h-100">
-                    <a href="shop-single.php">
-                        <img src="/ProyectoLenguajesBaseDeDatos/public/assets/img/feature_producto_03.jpg" class="card-img-top"
-                            alt="...">
-                    </a>
-                    <div class="card-body">
-                        <ul class="list-unstyled d-flex justify-content-between">
-                            <li>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                                <i class="text-warning fa fa-star"></i>
-                            </li>
-                            <li class="text-muted text-right">$129.99</li>
-                        </ul>
-                        <a href="shop-single.php" class="h2 text-decoration-none text-dark">Teclado mecanico RGB</a>
-                        <p class="card-text">
-                            Switches rapidos, iluminacion personalizable y estructura resistente para jugar y
-                            trabajar con precision.
-                        </p>
-                        <p class="text-muted">Resenas (74)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <?php endif; ?>
     </div>
 </section>
-<!-- End Featured Product -->
+<!-- Fin productos destacados -->
 
 <?php
 if ($usarLayoutInterno) {

@@ -179,7 +179,6 @@ body, ul, li, p, a, label, input, div {
 /* Large devices (desktops, 992px and up)*/
 @media (min-width: 992px) {
   #templatemo_main_nav .navbar-nav {max-width: 550px;}
-  #template-mo-zay-hero-carousel .carousel-item {min-height: 30rem !important;}
   .product-wap .h3, .product-wap li, .product-wap i, .product-wap p {font-size: 18px !important;}
   .product-wap .product-color-dot {
     width: 12px;
@@ -189,3 +188,99 @@ body, ul, li, p, a, label, input, div {
 
 /* Extra large devices (large desktops, 1200px and up)*/
 @media (min-width: 1200px) {}
+
+/* ==========================================================
+   GAMEZONE - AJUSTES DE PRESENTACION DEL INICIO
+   Mantener las reglas originales de TemplateMo / Bootstrap.
+   ========================================================== */
+
+/* Contener las imagenes del banner sin alterar otras imagenes. */
+#template-mo-zay-hero-carousel .carousel-item img {
+  display: block;
+  width: 100%;
+  max-width: 408px;
+  height: auto !important;
+  max-height: 380px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+/* Las categorias usan estas clases tras editar index.php. */
+.gz-category {
+  transition: transform .2s ease;
+}
+.gz-category:hover {
+  transform: translateY(-4px);
+}
+.gz-category img {
+  display: block;
+  width: min(100%, 230px);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  object-fit: cover;
+  margin: 0 auto;
+}
+
+/* Tarjetas destacadas: aplicar solo a las tarjetas identificadas. */
+.gz-featured-card {
+  border: 1px solid #e4e8ec;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.gz-featured-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0,0,0,.1);
+}
+.gz-featured-card .card-img-top {
+  display: block;
+  width: 100%;
+  height: 250px;
+  object-fit: contain;
+  padding: 16px;
+  background: #fff;
+}
+.gz-featured-card .card-body {
+  padding: 20px;
+}
+.gz-featured-card .card-text {
+  line-height: 1.5;
+}
+
+@media (max-width: 767.98px) {
+  #template-mo-zay-hero-carousel .carousel-item img {
+    max-height: 240px;
+  }
+  .gz-featured-card .card-img-top {
+    height: 210px;
+  }
+}
+
+/* ==========================================
+   GAMEZONE - CARRUSEL DEFINITIVO
+   ========================================== */
+
+@media (min-width: 992px) {
+
+    #template-mo-zay-hero-carousel .carousel-inner {
+        height: 520px;
+    }
+
+    #template-mo-zay-hero-carousel .carousel-item {
+        height: 520px;
+        min-height: 0;
+    }
+
+    #template-mo-zay-hero-carousel .carousel-item > .container {
+        height: 100%;
+    }
+
+    #template-mo-zay-hero-carousel .carousel-item > .container > .row {
+        height: 100%;
+        align-items: center;
+    }
+
+    #template-mo-zay-hero-carousel .carousel-item img {
+        max-height: 380px;
+    }
+}

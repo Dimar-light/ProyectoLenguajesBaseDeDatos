@@ -1,115 +1,79 @@
 <?php
 
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shop/InventarioModel.php';
+IniciarSesionSegura();
+
+require_once __DIR__ . '/../../Model/Shop/CarritoModel.php';
+
+$rutaBase = '/ProyectoLenguajesBaseDeDatos';
 
 if (!isset($_SESSION['usuario'])) {
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php");
+    header("Location: $rutaBase/View/auth/login.php");
     exit();
 }
 
+$idUsuario = (int)($_SESSION['usuario']['consecutivo'] ?? 0);
 
-if (isset($_POST['btnAgregarCarrito']))
-{
-    $consProducto    = (int)($_POST['cons_producto'] ?? 0);
-    $cantidad        = (int)($_POST['cantidad'] ?? 1);
-    $nombreProducto  = trim($_POST['nombre_producto'] ?? '');
-    $precio          = (float)($_POST['precio'] ?? 0);
-    $imagen          = trim($_POST['imagen'] ?? '');
+if ($idUsuario <= 0) {
+    http_response_code(403);
+    exit('Acceso no autorizado.');
+}
 
-    if ($consProducto <= 0 || $cantidad <= 0) {
-        header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop-single.php?id=$consProducto&error=1");
-        exit();
-    }
-
-    $stockActual = ObtenerExistenciaProductoModel($consProducto);
-
-    if (!isset($_SESSION['carrito'])) {
-        $_SESSION['carrito'] = [];
-    }
-
-    // Si ya existe en el carrito, sumar cantidad
-    $yaExiste = false;
-    foreach ($_SESSION['carrito'] as &$item) {
-        if ((int)$item['cons_producto'] === $consProducto) {
-            $nuevaCantidad = $item['cantidad'] + $cantidad;
-            if ($nuevaCantidad > $stockActual) {
-                $nuevaCantidad = $stockActual;
-            }
-            $item['cantidad'] = $nuevaCantidad;
-            $yaExiste = true;
-            break;
-        }
-    }
-    unset($item);
-
-    // Si no existe, agregar nuevo item
-    if (!$yaExiste) {
-        $cantidadFinal = min($cantidad, $stockActual);
-        $_SESSION['carrito'][] = [
-            'cons_producto'   => $consProducto,
-            'nombre_producto' => $nombreProducto,
-            'precio'          => $precio,
-            'imagen'          => $imagen,
-            'cantidad'        => $cantidadFinal,
-        ];
-    }
-
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: $rutaBase/View/shop/shop.php");
     exit();
 }
 
+ValidarTokenCSRF();
 
-if (isset($_POST['btnActualizarCantidad']))
-{
-    $consProducto = (int)($_POST['cons_producto'] ?? 0);
-    $cantidad     = (int)($_POST['cantidad'] ?? 1);
+// Obtener datos del formulario
+$consProducto = filter_var($_POST['cons_producto'] ?? '', FILTER_VALIDATE_INT);
+$cantidad = filter_var($_POST['cantidad'] ?? 1, FILTER_VALIDATE_INT);
+$resultado = false;
 
-    if ($consProducto > 0 && $cantidad > 0 && isset($_SESSION['carrito'])) {
-        $stockActual = ObtenerExistenciaProductoModel($consProducto);
-
-        foreach ($_SESSION['carrito'] as &$item) {
-            if ((int)$item['cons_producto'] === $consProducto) {
-                $item['cantidad'] = min($cantidad, $stockActual);
-                break;
-            }
-        }
-        unset($item);
+if (isset($_POST['btnAgregarCarrito'])) {
+    if ($consProducto > 0 && $cantidad > 0) {
+        $resultado = AgregarCarritoModel($idUsuario, $consProducto, $cantidad);
     }
-
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
-    exit();
-}
-
-
-if (isset($_POST['btnEliminarProducto']))
-{
-    $consProducto = (int)($_POST['cons_producto'] ?? 0);
-
-    if ($consProducto > 0 && isset($_SESSION['carrito'])) {
-        $_SESSION['carrito'] = array_values(
-            array_filter(
-                $_SESSION['carrito'],
-                fn($item) => (int)$item['cons_producto'] !== $consProducto
-            )
-        );
+    if ($resultado) {
+        $_SESSION['msg_carrito'] = 'Producto agregado correctamente.';
+    } else {
+        $_SESSION['error_carrito'] = 'No se pudo agregar el producto. Verifique las existencias.';
     }
-
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
+} elseif (isset($_POST['btnActualizarCantidad'])) {
+    if ($consProducto > 0 && $cantidad > 0) {
+        $resultado = ActualizarCarritoModel($idUsuario, $consProducto, $cantidad);
+    }
+    if ($resultado) {
+        $_SESSION['msg_carrito'] = 'Cantidad actualizada correctamente.';
+    } else {
+        $_SESSION['error_carrito'] = 'No se pudo actualizar la cantidad. Verifique las existencias.';
+    }
+} elseif (isset($_POST['btnEliminarProducto'])) {
+    if ($consProducto > 0) {
+        $resultado = EliminarCarritoModel($idUsuario, $consProducto);
+    }
+    if ($resultado) {
+        $_SESSION['msg_carrito'] = 'Producto eliminado del carrito.';
+    } else {
+        $_SESSION['error_carrito'] = 'No se pudo eliminar el producto.';
+    }
+} elseif (isset($_POST['btnVaciarCarrito'])) {
+    $resultado = VaciarCarritoModel($idUsuario);
+    if ($resultado) {
+        $_SESSION['msg_carrito'] = 'El carrito se vació correctamente.';
+    } else {
+        $_SESSION['error_carrito'] = 'No se pudo vaciar el carrito.';
+    }
+} else {
+    header("Location: $rutaBase/View/shop/shop.php");
     exit();
 }
 
+// Sincronizar datos con Oracle
+SincronizarCarritoModel($idUsuario);
 
-if (isset($_POST['btnVaciarCarrito']))
-{
-    unset($_SESSION['carrito']);
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
-    exit();
-}
-
-// Si llega sin ningún botón válido
-header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php");
+header("Location: $rutaBase/View/shop/carrito.php");
 exit();

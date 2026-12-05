@@ -1,352 +1,560 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
 
-    function ConsultarCategoriasModel()
-    {
-        try
-        {
-            $conn = OpenDB();
+require_once __DIR__ . '/../Shared/Database.php';
+require_once __DIR__ . '/../Shared/UtilitarioModel.php';
 
-            $sql = "CALL spConsultarCategorias()";
-            $response = $conn -> query($sql);
+// ==========================================
+// FUNCIONES AUXILIARES PARA ORACLE
+// ==========================================
 
-            $datos = [];
-            while($fila = $response -> fetch_assoc())
-            {
-                $datos[] = $fila;
-            }
+function VerificarResultadoProductoOracle($resultado, $recurso)
+{
+    if ($resultado === false) {
+        $error = oci_error($recurso);
 
-            CloseDB($conn);
-            return $datos;
+        throw new RuntimeException(
+            $error['message'] ?? 'Error en Oracle'
+        );
+    }
+}
+
+function ConsultarCursorProductoOracle(
+    $sql,
+    $parametros = []
+) {
+    $conn = null;
+    $stmt = null;
+    $cursor = null;
+
+    try {
+        $conn = Database::getConnection();
+        $stmt = oci_parse($conn, $sql);
+        VerificarResultadoProductoOracle($stmt, $conn);
+        foreach ($parametros as $nombre => &$valor) {
+            VerificarResultadoProductoOracle(
+                oci_bind_by_name($stmt, $nombre, $valor),
+                $stmt
+            );
         }
-        catch(Exception $e)
-        {
-            AddError($e, 'ConsultarCategoriasModel');
-            return [];
+        unset($valor);
+        $cursor = oci_new_cursor($conn);
+        VerificarResultadoProductoOracle($cursor, $conn);
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':resultado',
+                $cursor,
+                -1,
+                OCI_B_CURSOR
+            ),
+            $stmt
+        );
+        VerificarResultadoProductoOracle(
+            oci_execute($stmt, OCI_NO_AUTO_COMMIT),
+            $stmt
+        );
+        VerificarResultadoProductoOracle(
+            oci_execute($cursor, OCI_NO_AUTO_COMMIT),
+            $cursor
+        );
+        $datos = [];
+        while ($fila = oci_fetch_assoc($cursor)) {
+            $datos[] = $fila;
+        }
+        return $datos;
+    } catch (Throwable $e) {
+        error_log(
+            'ConsultarCursorProductoOracle: ' .
+            $e->getMessage()
+        );
+        return [];
+    } finally {
+        if ($cursor) {
+            oci_free_statement($cursor);
+        }
+        if ($stmt) {
+            oci_free_statement($stmt);
+        }
+        if ($conn) {
+            oci_close($conn);
         }
     }
+}
 
-    function ValidarNombreProductoModel($nombreProducto,$consProducto)
-    {
-        try
-        {
-            $conn = OpenDB();
+function EjecutarCambioProductoOracle(
+    $sql,
+    $parametros
+) {
+    $conn = null;
+    $stmt = null;
 
-            $nombreProducto = $conn -> real_escape_string($nombreProducto);
+    try {
+        $conn = Database::getConnection();
 
-            $sql = "CALL spValidarNombreProducto(
-                        '$nombreProducto',
-                        '$consProducto'
-                    )";
+        $stmt = oci_parse($conn, $sql);
+        VerificarResultadoProductoOracle($stmt, $conn);
 
-            $response = $conn -> query($sql);
-
-            $datos = null;
-            while($fila = $response -> fetch_assoc())
-            {
-                $datos = $fila;
-            }
-
-            CloseDB($conn);
-            return $datos;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ValidarNombreProductoModel');
-            return null;
-        }
-    }
-
-    function RegistrarProductoModel(
-        $nombreProducto,
-        $descripcionProducto,
-        $imagen,
-        $precio,
-        $existencia,
-        $existenciaMin,
-        $existenciaMax,
-        $consCategoria,
-        $tipoProducto
-    )
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $nombreProducto = $conn -> real_escape_string($nombreProducto);
-            $descripcionProducto = $conn -> real_escape_string($descripcionProducto);
-            $imagen = $conn -> real_escape_string($imagen);
-            $tipoProducto = $conn -> real_escape_string($tipoProducto);
-
-            $sql = "CALL spRegistrarProducto(
-                        '$nombreProducto',
-                        '$descripcionProducto',
-                        '$imagen',
-                        '$precio',
-                        '$existencia',
-                        '$existenciaMin',
-                        '$existenciaMax',
-                        '$consCategoria',
-                        '$tipoProducto'
-                    )";
-
-            $response = $conn -> query($sql);
-
-            CloseDB($conn);
-            return $response;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'RegistrarProductoModel');
-            return false;
-        }
-    }
-
-    function ConsultarProductosModel()
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $sql = "CALL spConsultarProductos()";
-            $response = $conn -> query($sql);
-
-            $datos = [];
-            while($fila = $response -> fetch_assoc())
-            {
-                $datos[] = $fila;
-            }
-
-            CloseDB($conn);
-            return $datos;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ConsultarProductosModel');
-            return [];
-        }
-    }
-
-    function ConsultarProductoModel($consProducto)
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $sql = "CALL spConsultarProducto('$consProducto')";
-            $response = $conn -> query($sql);
-
-            $datos = null;
-            while($fila = $response -> fetch_assoc())
-            {
-                $datos = $fila;
-            }
-
-            CloseDB($conn);
-            return $datos;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ConsultarProductoModel');
-            return null;
-        }
-    }
-
-    function ActualizarProductoModel(
-        $consProducto,
-        $nombreProducto,
-        $descripcionProducto,
-        $imagen,
-        $precio,
-        $existencia,
-        $existenciaMin,
-        $existenciaMax,
-        $consCategoria,
-        $tipoProducto
-    )
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $nombreProducto = $conn -> real_escape_string($nombreProducto);
-            $descripcionProducto = $conn -> real_escape_string($descripcionProducto);
-            $imagen = $conn -> real_escape_string($imagen);
-            $tipoProducto = $conn -> real_escape_string($tipoProducto);
-
-            $sql = "CALL spActualizarProducto(
-                        '$consProducto',
-                        '$nombreProducto',
-                        '$descripcionProducto',
-                        '$imagen',
-                        '$precio',
-                        '$existencia',
-                        '$existenciaMin',
-                        '$existenciaMax',
-                        '$consCategoria',
-                        '$tipoProducto'
-                    )";
-
-            $response = $conn -> query($sql);
-
-            CloseDB($conn);
-            return $response;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ActualizarProductoModel');
-            return false;
-        }
-    }
-
-    function CambiarEstadoProductoModel($consProducto,$estado)
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $estado = $conn -> real_escape_string($estado);
-
-            $sql = "CALL spCambiarEstadoProducto(
-                        '$consProducto',
-                        '$estado'
-                    )";
-
-            $response = $conn -> query($sql);
-
-            CloseDB($conn);
-            return $response;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'CambiarEstadoProductoModel');
-            return false;
-        }
-    }
-
-    function ConsultarProductosActivosModel()
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $sql = "CALL spConsultarProductosActivos()";
-            $response = $conn -> query($sql);
-
-            $datos = [];
-
-            while($fila = $response -> fetch_assoc())
-            {
-                $datos[] = $fila;
-            }
-
-            CloseDB($conn);
-            return $datos;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ConsultarProductosActivosModel');
-            return [];
-        }
-    }
-
-    function ConsultarCatalogoTiendaModel(): array
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $sql = "CALL spConsultarProductosActivos()";
-            $response = $conn -> query($sql);
-
-            $productos = [];
-            while($fila = $response -> fetch_assoc())
-            {
-                $productos[] = $fila;
-            }
-
-            while ($conn->more_results() && $conn->next_result()) {
-                $pending = $conn->store_result();
-                if ($pending instanceof mysqli_result) {
-                    $pending->free();
-                }
-            }
-
-            $sql = "CALL spConsultarCategorias()";
-            $response = $conn -> query($sql);
-
-            $categorias = [];
-            while($fila = $response -> fetch_assoc())
-            {
-                $fila['nombre_categoria'] = NormalizarNombreCategoriaTienda(
-                    (string) ($fila['nombre_categoria'] ?? '')
-                );
-                $categorias[] = $fila;
-            }
-
-            CloseDB($conn);
-
-            return [
-                'productos'  => $productos,
-                'categorias' => $categorias,
-            ];
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ConsultarCatalogoTiendaModel');
-            return ['productos' => [], 'categorias' => []];
-        }
-    }
-
-    function NormalizarNombreCategoriaTienda(string $nombreCategoria): string
-    {
-        $nombreOriginal = trim($nombreCategoria);
-        $clave = function_exists('mb_strtolower')
-            ? mb_strtolower($nombreOriginal, 'UTF-8')
-            : strtolower($nombreOriginal);
-
-        $traducciones = [
-            'videojuegos' => 'Videojuegos',
-            'accesorios' => 'Accesorios',
-            'consolas' => 'Consolas',
-            'merchandising' => 'Mercancía',
-            'merchandise' => 'Mercancía',
-        ];
-
-        return $traducciones[$clave] ?? $nombreOriginal;
-    }
-
-    function ConsultarCategoriasTiendaModel(): array
-    {
-        $categorias = ConsultarCategoriasModel();
-
-        foreach ($categorias as &$categoria) {
-            $categoria['nombre_categoria'] = NormalizarNombreCategoriaTienda(
-                (string) ($categoria['nombre_categoria'] ?? '')
+        foreach ($parametros as $nombre => &$valor) {
+            VerificarResultadoProductoOracle(
+                oci_bind_by_name($stmt, $nombre, $valor),
+                $stmt
             );
         }
 
-        unset($categoria);
+        unset($valor);
 
-        return $categorias;
-    }
+        VerificarResultadoProductoOracle(
+            oci_execute($stmt, OCI_NO_AUTO_COMMIT),
+            $stmt
+        );
 
-    function ConsultarMapaCategoriasTiendaModel(?array $categoriasYaConsultadas = null): array
-    {
-        $categorias = $categoriasYaConsultadas ?? ConsultarCategoriasTiendaModel();
-        $mapa = [];
+        VerificarResultadoProductoOracle(
+            oci_commit($conn),
+            $conn
+        );
 
-        foreach ($categorias as $categoria) {
-            $clave = function_exists('mb_strtolower')
-                ? mb_strtolower(trim((string) ($categoria['nombre_categoria'] ?? '')), 'UTF-8')
-                : strtolower(trim((string) ($categoria['nombre_categoria'] ?? '')));
+        return true;
 
-            $mapa[$clave] = [
-                'id' => (int) ($categoria['cons_categoria'] ?? 0),
-                'nombre' => (string) ($categoria['nombre_categoria'] ?? ''),
-            ];
+    } catch (Throwable $e) {
+
+        if ($conn) {
+            oci_rollback($conn);
         }
 
-        return $mapa;
+        error_log(
+            'EjecutarCambioProductoOracle: ' .
+            $e->getMessage()
+        );
+
+        return false;
+
+    } finally {
+
+        if ($stmt) {
+            oci_free_statement($stmt);
+        }
+
+        if ($conn) {
+            oci_close($conn);
+        }
     }
-?>
+}
+
+// ==========================================
+// ADAPTACION DE CAMPOS ORACLE A PHP
+// ==========================================
+
+function AdaptarProductoOracle(array $fila): array
+{
+    return [
+        'cons_producto' =>
+            (int)($fila['consProducto'] ?? 0),
+
+        'nombre_producto' =>
+            $fila['nombreProducto'] ?? '',
+
+        'descripcion_producto' =>
+            $fila['descripcionProducto'] ?? '',
+
+        'precio' =>
+            (float)($fila['precio'] ?? 0),
+
+        'existencia' =>
+            (int)($fila['existencia'] ?? 0),
+
+        'existencia_min' =>
+            (int)($fila['existenciaMin'] ?? 0),
+
+        'existencia_max' =>
+            (int)($fila['existenciaMax'] ?? 0),
+
+        'cons_categoria' =>
+            (int)($fila['consCategoria'] ?? 0),
+
+        'nombre_categoria' =>
+            $fila['categoria'] ?? '',
+
+        'tipo_producto' =>
+            $fila['tipoProducto'] ?? '',
+
+        'imagen' =>
+            $fila['imagen'] ?? '',
+
+        'estado' =>
+            $fila['estado'] ?? ''
+    ] + $fila;
+}
+
+// ==========================================
+// CONSULTAR CATEGORIAS
+// ==========================================
+
+function ConsultarCategoriasModel()
+{
+    $datos = ConsultarCursorProductoOracle(
+        'BEGIN sp_consultar_categorias(:resultado); END;'
+    );
+
+    $categorias = [];
+
+    foreach ($datos as $fila) {
+
+        $categorias[] = [
+            'cons_categoria' =>
+                (int)($fila['consecutivo'] ?? 0),
+
+            'nombre_categoria' =>
+                $fila['descripcion'] ?? '',
+
+            'estado' =>
+                $fila['estado'] ?? ''
+        ] + $fila;
+    }
+
+    return $categorias;
+}
+
+// ==========================================
+// VALIDAR NOMBRE DUPLICADO
+// ==========================================
+
+function ValidarNombreProductoModel(
+    $nombreProducto,
+    $consProducto
+) {
+    $conn = null;
+    $stmt = null;
+
+    try {
+        $conn = Database::getConnection();
+
+        $sql = 'BEGIN
+                    sp_validar_producto(
+                        :nombre,
+                        :id,
+                        :total
+                    );
+                END;';
+
+        $stmt = oci_parse($conn, $sql);
+        VerificarResultadoProductoOracle($stmt, $conn);
+
+        $total = 0;
+
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':nombre',
+                $nombreProducto
+            ),
+            $stmt
+        );
+
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':id',
+                $consProducto,
+                -1,
+                SQLT_INT
+            ),
+            $stmt
+        );
+
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':total',
+                $total,
+                -1,
+                SQLT_INT
+            ),
+            $stmt
+        );
+
+        VerificarResultadoProductoOracle(
+            oci_execute($stmt, OCI_NO_AUTO_COMMIT),
+            $stmt
+        );
+
+        return $total > 0;
+
+    } catch (Throwable $e) {
+
+        error_log(
+            'ValidarNombreProductoModel: ' .
+            $e->getMessage()
+        );
+
+        // Impedir el registro si falla la validacion.
+        return true;
+
+    } finally {
+
+        if ($stmt) {
+            oci_free_statement($stmt);
+        }
+
+        if ($conn) {
+            oci_close($conn);
+        }
+    }
+}
+
+// ==========================================
+// REGISTRAR PRODUCTO
+// ==========================================
+
+function RegistrarProductoModel(
+    $nombreProducto,
+    $descripcionProducto,
+    $imagen,
+    $precio,
+    $existencia,
+    $existenciaMin,
+    $existenciaMax,
+    $consCategoria,
+    $tipoProducto
+) {
+    $sql = 'BEGIN
+                sp_registrar_producto(
+                    :nombre,
+                    :descripcion,
+                    :imagen,
+                    :precio,
+                    :existencia,
+                    :minimo,
+                    :maximo,
+                    :categoria,
+                    :tipo
+                );
+            END;';
+
+    return EjecutarCambioProductoOracle(
+        $sql,
+        [
+            ':nombre' => $nombreProducto,
+            ':descripcion' => $descripcionProducto,
+            ':imagen' => $imagen,
+            ':precio' => $precio,
+            ':existencia' => $existencia,
+            ':minimo' => $existenciaMin,
+            ':maximo' => $existenciaMax,
+            ':categoria' => $consCategoria,
+            ':tipo' => $tipoProducto
+        ]
+    );
+}
+
+// ==========================================
+// CONSULTAR TODOS LOS PRODUCTOS
+// ==========================================
+
+function ConsultarProductosModel()
+{
+    $datos = ConsultarCursorProductoOracle(
+        'BEGIN sp_consultar_productos(:resultado); END;'
+    );
+
+    return array_map('AdaptarProductoOracle', $datos);
+}
+
+// ==========================================
+// CONSULTAR PRODUCTO ESPECIFICO
+// ==========================================
+
+function ConsultarProductoModel($consProducto)
+{
+    $sql = 'BEGIN
+                sp_consultar_producto(
+                    :id,
+                    :resultado
+                );
+            END;';
+
+    $datos = ConsultarCursorProductoOracle(
+        $sql,
+        [':id' => $consProducto]
+    );
+
+    return isset($datos[0])
+        ? AdaptarProductoOracle($datos[0])
+        : null;
+}
+
+// ==========================================
+// ACTUALIZAR PRODUCTO
+// ==========================================
+
+function ActualizarProductoModel(
+    $consProducto,
+    $nombreProducto,
+    $descripcionProducto,
+    $imagen,
+    $precio,
+    $existencia,
+    $existenciaMin,
+    $existenciaMax,
+    $consCategoria,
+    $tipoProducto
+) {
+    $sql = 'BEGIN
+                sp_actualizar_producto(
+                    :id,
+                    :nombre,
+                    :descripcion,
+                    :imagen,
+                    :precio,
+                    :existencia,
+                    :minimo,
+                    :maximo,
+                    :categoria,
+                    :tipo
+                );
+            END;';
+
+    return EjecutarCambioProductoOracle(
+        $sql,
+        [
+            ':id' => $consProducto,
+            ':nombre' => $nombreProducto,
+            ':descripcion' => $descripcionProducto,
+            ':imagen' => $imagen,
+            ':precio' => $precio,
+            ':existencia' => $existencia,
+            ':minimo' => $existenciaMin,
+            ':maximo' => $existenciaMax,
+            ':categoria' => $consCategoria,
+            ':tipo' => $tipoProducto
+        ]
+    );
+}
+
+// ==========================================
+// CAMBIAR ESTADO DEL PRODUCTO
+// ==========================================
+
+function CambiarEstadoProductoModel(
+    $consProducto,
+    $estado
+) {
+    $sql = 'BEGIN
+                sp_cambiar_estado_producto(
+                    :id,
+                    :estado
+                );
+            END;';
+
+    return EjecutarCambioProductoOracle(
+        $sql,
+        [
+            ':id' => $consProducto,
+            ':estado' => $estado
+        ]
+    );
+}
+
+// ==========================================
+// CONSULTAR PRODUCTOS ACTIVOS
+// ==========================================
+
+function ConsultarProductosActivosModel()
+{
+    $datos = ConsultarCursorProductoOracle(
+        'BEGIN
+            sp_consultar_productos_activos(:resultado);
+         END;'
+    );
+
+    return array_map('AdaptarProductoOracle', $datos);
+}
+
+// ==========================================
+// CATALOGO DE LA TIENDA
+// ==========================================
+
+function ConsultarCatalogoTiendaModel(): array
+{
+    return [
+        'productos' => ConsultarProductosActivosModel(),
+        'categorias' => ConsultarCategoriasTiendaModel()
+    ];
+}
+
+// ==========================================
+// NORMALIZAR NOMBRE DE CATEGORIA
+// ==========================================
+
+function NormalizarNombreCategoriaTienda(
+    string $nombreCategoria
+): string {
+
+    $nombreOriginal = trim($nombreCategoria);
+
+    $clave = function_exists('mb_strtolower')
+        ? mb_strtolower($nombreOriginal, 'UTF-8')
+        : strtolower($nombreOriginal);
+
+    $traducciones = [
+        'videojuegos' => 'Videojuegos',
+        'accesorios' => 'Accesorios',
+        'consolas' => 'Consolas',
+        'merchandising' => 'Mercancía',
+        'merchandise' => 'Mercancía'
+    ];
+
+    return $traducciones[$clave] ?? $nombreOriginal;
+}
+
+// ==========================================
+// CONSULTAR CATEGORIAS DE LA TIENDA
+// ==========================================
+
+function ConsultarCategoriasTiendaModel(): array
+{
+    $categorias = ConsultarCategoriasModel();
+
+    foreach ($categorias as &$categoria) {
+
+        $categoria['nombre_categoria'] =
+            NormalizarNombreCategoriaTienda(
+                (string)($categoria['nombre_categoria'] ?? '')
+            );
+    }
+
+    unset($categoria);
+
+    return $categorias;
+}
+
+// ==========================================
+// MAPA DE CATEGORIAS
+// ==========================================
+
+function ConsultarMapaCategoriasTiendaModel(
+    ?array $categoriasYaConsultadas = null
+): array {
+
+    $categorias = $categoriasYaConsultadas
+        ?? ConsultarCategoriasTiendaModel();
+
+    $mapa = [];
+
+    foreach ($categorias as $categoria) {
+
+        $nombre = trim(
+            (string)($categoria['nombre_categoria'] ?? '')
+        );
+
+        $clave = function_exists('mb_strtolower')
+            ? mb_strtolower($nombre, 'UTF-8')
+            : strtolower($nombre);
+
+        $mapa[$clave] = [
+            'id' => (int)($categoria['cons_categoria'] ?? 0),
+            'nombre' => $nombre
+        ];
+    }
+
+    return $mapa;
+}

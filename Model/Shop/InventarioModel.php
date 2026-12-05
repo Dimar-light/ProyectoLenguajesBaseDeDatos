@@ -1,319 +1,363 @@
+
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
 
-    function ObtenerTodosLosProductosModel()
+require_once __DIR__ . '/../Shared/UtilitarioModel.php';
+require_once __DIR__ . '/../Shared/Database.php';
+require_once __DIR__ . '/ProductoModel.php';
+
+// ==========================================
+// CONSULTAR TODOS LOS PRODUCTOS
+// ==========================================
+
+function ObtenerTodosLosProductosModel()
+{
+    return ConsultarProductosModel();
+}
+
+// ==========================================
+// CONSULTAR PRODUCTOS CON STOCK CRITICO
+// ==========================================
+
+function ObtenerProductosStockCriticoModel()
+{
+    return ConsultarCursorProductoOracle(
+        'BEGIN
+            sp_consultar_stock_critico(:resultado);
+         END;'
+    );
+}
+
+// ==========================================
+// CONSULTAR EXISTENCIA DE UN PRODUCTO
+// ==========================================
+
+function ObtenerExistenciaProductoModel($consProducto)
+{
+    $conn = null;
+    $stmt = null;
+
+    try
     {
-        try
-        {
-            $conn = OpenDB();
+        $conn = Database::getConnection();
 
-            $sql = "CALL spObtenerTodosLosProductos()";
-            $response = $conn->query($sql);
+        $sql = 'BEGIN
+                    sp_obtener_existencia(
+                        :id_producto,
+                        :existencia
+                    );
+                END;';
 
-            $datos = [];
-            while($fila = $response->fetch_assoc())
-            {
-                $datos[] = $fila;
-            }
+        $stmt = oci_parse($conn, $sql);
 
-            CloseDB($conn);
-            return $datos;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ObtenerTodosLosProductosModel');
-            return [];
-        }
-    }
-
-    function ObtenerProductosStockCriticoModel()
-    {
-        $productos = ObtenerTodosLosProductosModel();
-
-        $productosCriticos = array_filter(
-            $productos,
-            function($producto)
-            {
-                $existencia = (int)($producto['existencia'] ?? 0);
-                $existenciaMin = (int)($producto['existenciaMin'] ?? 0);
-                $estado = trim((string)($producto['estado'] ?? ''));
-
-                return $estado === 'Activo'
-                    && $existencia <= $existenciaMin;
-            }
+        VerificarResultadoProductoOracle(
+            $stmt,
+            $conn
         );
 
-        usort(
-            $productosCriticos,
-            function($productoA, $productoB)
-            {
-                $faltanteA = ((int)$productoA['existenciaMin'] + 1) - (int)$productoA['existencia'];
-                $faltanteB = ((int)$productoB['existenciaMin'] + 1) - (int)$productoB['existencia'];
+        $stock = 0;
 
-                if($faltanteA === $faltanteB)
-                {
-                    return strcmp($productoA['nombre_producto'], $productoB['nombre_producto']);
-                }
-
-                return $faltanteB <=> $faltanteA;
-            }
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':id_producto',
+                $consProducto,
+                -1,
+                SQLT_INT
+            ),
+            $stmt
         );
 
-        foreach($productosCriticos as &$productoCritico)
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':existencia',
+                $stock,
+                -1,
+                SQLT_INT
+            ),
+            $stmt
+        );
+
+        VerificarResultadoProductoOracle(
+            oci_execute(
+                $stmt,
+                OCI_NO_AUTO_COMMIT
+            ),
+            $stmt
+        );
+
+        return (int)$stock;
+    }
+    catch(Throwable $e)
+    {
+        error_log(
+            'ObtenerExistenciaProductoModel: ' .
+            $e->getMessage()
+        );
+
+        return 0;
+    }
+    finally
+    {
+        if($stmt)
         {
-            $productoCritico['reposicion_sugerida'] = max(
-                ((int)$productoCritico['existenciaMin'] + 1) - (int)$productoCritico['existencia'],
-                1
+            oci_free_statement($stmt);
+        }
+
+        if($conn)
+        {
+            oci_close($conn);
+        }
+    }
+}
+
+// ==========================================
+// REGISTRAR MOVIMIENTOS DE INVENTARIO
+// ==========================================
+
+function RegistrarMovimientoInventarioModel(
+    $consProducto,
+    $cantidad,
+    $tipoMovimiento,
+    $observaciones
+)
+{
+    $idUsuario = (int)(
+        $_SESSION['usuario']['consecutivo'] ?? 0
+    );
+
+    $rolUsuario = (int)(
+        $_SESSION['usuario']['consecutivoRol'] ?? 0
+    );
+
+    if($idUsuario <= 0 || $rolUsuario !== 1)
+    {
+        return false;
+    }
+
+    $sql = 'BEGIN
+                sp_registrar_movimiento(
+                    :id_producto,
+                    :id_usuario,
+                    :cantidad,
+                    :tipo_movimiento,
+                    :observaciones
+                );
+            END;';
+
+    return EjecutarCambioProductoOracle(
+        $sql,
+        [
+            ':id_producto' => $consProducto,
+            ':id_usuario' => $idUsuario,
+            ':cantidad' => $cantidad,
+            ':tipo_movimiento' => $tipoMovimiento,
+            ':observaciones' => $observaciones
+        ]
+    );
+}
+
+// ==========================================
+// CONSULTAR HISTORIAL DE MOVIMIENTOS
+// ==========================================
+
+function ConsultarMovimientosInventarioModel()
+{
+    return ConsultarCursorProductoOracle(
+        'BEGIN
+            sp_consultar_movimientos(:resultado);
+         END;'
+    );
+}
+
+// ==========================================
+// PROCESAR COMPRA COMPLETA EN ORACLE
+// ==========================================
+
+function ProcesarCompraCompletaModel(
+    $consecutivoUsuario
+)
+{
+    $conn = null;
+    $stmt = null;
+
+    try
+    {
+        $consecutivoUsuario =
+            (int)$consecutivoUsuario;
+
+        if($consecutivoUsuario <= 0)
+        {
+            return [
+                'exito' => false,
+                'codigo' => -4,
+                'mensaje' => 'Usuario no autorizado.'
+            ];
+        }
+
+        $conn = Database::getConnection();
+
+        $sql = 'BEGIN
+                    sp_procesar_compra(
+                        :id_usuario,
+                        :mensaje,
+                        :codigo
+                    );
+                END;';
+
+        $stmt = oci_parse($conn, $sql);
+
+        VerificarResultadoProductoOracle(
+            $stmt,
+            $conn
+        );
+
+        $mensaje = '';
+        $codigo = 0;
+
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':id_usuario',
+                $consecutivoUsuario,
+                -1,
+                SQLT_INT
+            ),
+            $stmt
+        );
+
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':mensaje',
+                $mensaje,
+                4000,
+                SQLT_CHR
+            ),
+            $stmt
+        );
+
+        VerificarResultadoProductoOracle(
+            oci_bind_by_name(
+                $stmt,
+                ':codigo',
+                $codigo,
+                -1,
+                SQLT_INT
+            ),
+            $stmt
+        );
+
+        // Ejecutar sin confirmar automaticamente
+
+        VerificarResultadoProductoOracle(
+            oci_execute(
+                $stmt,
+                OCI_NO_AUTO_COMMIT
+            ),
+            $stmt
+        );
+
+        $codigo = (int)$codigo;
+
+        // ======================================
+        // VALIDAR RESULTADO DEL PROCEDIMIENTO
+        // ======================================
+
+        if($codigo !== 1)
+        {
+            oci_rollback($conn);
+
+            $mensajes = [
+                -1 => 'El carrito está vacío.',
+                -2 => 'No hay existencias suficientes.',
+                -3 => 'Existe un producto inactivo.',
+                -4 => 'Usuario no autorizado o inactivo.',
+                -5 => 'Cantidad de producto no válida.'
+            ];
+
+            if(!isset($mensajes[$codigo]))
+            {
+                error_log(
+                    'SP_PROCESAR_COMPRA: ' .
+                    $mensaje
+                );
+            }
+
+            return [
+                'exito' => false,
+                'codigo' => $codigo,
+                'mensaje' => $mensajes[$codigo]
+                    ?? 'No se pudo procesar la compra.'
+            ];
+        }
+
+        // ======================================
+        // OBTENER IDENTIFICADOR DE LA VENTA
+        // ======================================
+
+        $consVenta = 0;
+
+        if(preg_match(
+            '/ID Venta:\s*(\d+)/i',
+            $mensaje,
+            $coincidencias
+        ))
+        {
+            $consVenta = (int)$coincidencias[1];
+        }
+
+        if($consVenta <= 0)
+        {
+            throw new RuntimeException(
+                'No se pudo identificar la venta.'
             );
         }
-        unset($productoCritico);
 
-        return $productosCriticos;
+        // ======================================
+        // CONFIRMAR TRANSACCION
+        // ======================================
+
+        VerificarResultadoProductoOracle(
+            oci_commit($conn),
+            $conn
+        );
+
+        return [
+            'exito' => true,
+            'codigo' => 1,
+            'cons_venta' => $consVenta,
+            'mensaje' => 'Compra realizada correctamente.'
+        ];
     }
-
-    function ObtenerExistenciaProductoModel($consProducto)
+    catch(Throwable $e)
     {
-        try
+        if($conn)
         {
-            $conn = OpenDB();
-
-            $sql = "CALL spObtenerExistenciaProducto('$consProducto')";
-            $response = $conn->query($sql);
-
-            $stock = 0;
-            if($fila = $response->fetch_assoc())
-            {
-                $stock = $fila["existencia"];
-            }
-
-            CloseDB($conn);
-            return $stock;
+            oci_rollback($conn);
         }
-        catch(Exception $e)
-        {
-            AddError($e, 'ObtenerExistenciaProductoModel');
-            return 0;
-        }
+
+        error_log(
+            'ProcesarCompraCompletaModel: ' .
+            $e->getMessage()
+        );
+
+        return [
+            'exito' => false,
+            'codigo' => 0,
+            'mensaje' => 'Ocurrió un error al procesar la compra.'
+        ];
     }
-
-    function RegistrarMovimientoInventarioModel($consProducto, $cantidad, $tipoMovimiento, $observaciones)
+    finally
     {
-        try
+        if($stmt)
         {
-            $conn = OpenDB();
-
-            $tipoMovimiento = $conn->real_escape_string($tipoMovimiento);
-            $observaciones  = $conn->real_escape_string($observaciones);
-
-            $sql = "CALL spRegistrarMovimientoInventario(
-                        '$consProducto',
-                        '$cantidad',
-                        '$tipoMovimiento',
-                        '$observaciones'
-                    )";
-
-            $response = $conn->query($sql);
-
-            CloseDB($conn);
-            return $response;
+            oci_free_statement($stmt);
         }
-        catch(Exception $e)
+
+        if($conn)
         {
-            AddError($e, 'RegistrarMovimientoInventarioModel');
-            return false;
+            oci_close($conn);
         }
     }
-
-    function CrearEncabezadoVentaModel($consecutivoUsuario, $montoVentaBrut, $impuestoVentaTot, $montoVentaNet)
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $sql = "CALL spCrearEncabezadoVenta(
-                        '$consecutivoUsuario',
-                        '$montoVentaBrut',
-                        '$impuestoVentaTot',
-                        '$montoVentaNet'
-                    )";
-
-            $response = $conn->query($sql);
-
-            $consVenta = null;
-            if($fila = $response->fetch_assoc())
-            {
-                $consVenta = $fila["cons_venta"];
-            }
-
-            CloseDB($conn);
-            return $consVenta;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'CrearEncabezadoVentaModel');
-            return null;
-        }
-    }
-
-    function ProcesarLineaVentaInventarioModel($consVenta, $consProducto, $cantidad, $montoLinea, $impuestoLinea, $montoNetoLinea)
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            $sql = "CALL spProcesarLineaVentaInventario(
-                        '$consVenta',
-                        '$consProducto',
-                        '$cantidad',
-                        '$montoLinea',
-                        '$impuestoLinea',
-                        '$montoNetoLinea'
-                    )";
-
-            $response = $conn->query($sql);
-
-            CloseDB($conn);
-            return $response;
-        }
-        catch(Exception $e)
-        {
-            AddError($e, 'ProcesarLineaVentaInventarioModel');
-            return false;
-        }
-    }
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/EmailService.php';
-
-    function ProcesarCompraCompletaModel($consecutivoUsuario, $correoUsuario, $nombreUsuario, array $productosEnCarrito)
-    {
-        try
-        {
-            $conn = OpenDB();
-
-            // 1. Validar stock de todos los productos con la misma conexión
-            foreach ($productosEnCarrito as $item)
-            {
-                $sql = "CALL spObtenerExistenciaProducto('" . (int)$item['cons_producto'] . "')";
-                $response = $conn->query($sql);
-
-                $stockActual = 0;
-                if($fila = $response->fetch_assoc())
-                {
-                    $stockActual = $fila["existencia"];
-                }
-                while ($conn->more_results() && $conn->next_result()) {
-                    $pending = $conn->store_result();
-                    if ($pending instanceof mysqli_result) { $pending->free(); }
-                }
-
-                if ($item['cantidad'] > $stockActual)
-                {
-                    CloseDB($conn);
-                    return [
-                        'exito'   => false,
-                        'mensaje' => "No hay stock suficiente para: " . $item['nombre_producto'] . ". Disponible: " . $stockActual,
-                    ];
-                }
-            }
-
-            // 2. Calcular totales
-            $montoVentaBrut   = 0;
-            $impuestoVentaTot = 0;
-            $montoVentaNet    = 0;
-            $lineasVenta      = [];
-
-            foreach ($productosEnCarrito as $item)
-            {
-                $monto    = $item['precio'] * $item['cantidad'];
-                $impuesto = $monto * 0.13;
-                $neto     = $monto + $impuesto;
-
-                $montoVentaBrut   += $monto;
-                $impuestoVentaTot += $impuesto;
-                $montoVentaNet    += $neto;
-
-                $lineasVenta[] = [
-                    'nombre_producto'  => $item['nombre_producto'],
-                    'cantidad'         => $item['cantidad'],
-                    'monto_linea'      => $monto,
-                    'impuesto_linea'   => $impuesto,
-                    'monto_neto_linea' => $neto,
-                ];
-            }
-
-            // 3. Crear encabezado de venta
-            $sql = "CALL spCrearEncabezadoVenta(
-                        '$consecutivoUsuario',
-                        '$montoVentaBrut',
-                        '$impuestoVentaTot',
-                        '$montoVentaNet'
-                    )";
-            $response = $conn->query($sql);
-
-            $consVenta = null;
-            if($fila = $response->fetch_assoc())
-            {
-                $consVenta = $fila["cons_venta"];
-            }
-            while ($conn->more_results() && $conn->next_result()) {
-                $pending = $conn->store_result();
-                if ($pending instanceof mysqli_result) { $pending->free(); }
-            }
-
-            if (!$consVenta)
-            {
-                CloseDB($conn);
-                return ['exito' => false, 'mensaje' => 'No se pudo crear la venta. Intente de nuevo.'];
-            }
-
-            // 4. Procesar cada línea con la misma conexión
-            foreach ($productosEnCarrito as $item)
-            {
-                $monto    = $item['precio'] * $item['cantidad'];
-                $impuesto = $monto * 0.13;
-                $neto     = $monto + $impuesto;
-
-                $sql = "CALL spProcesarLineaVentaInventario(
-                            '$consVenta',
-                            '" . (int)$item['cons_producto'] . "',
-                            '" . (int)$item['cantidad'] . "',
-                            '$monto',
-                            '$impuesto',
-                            '$neto'
-                        )";
-                $response = $conn->query($sql);
-
-                while ($conn->more_results() && $conn->next_result()) {
-                    $pending = $conn->store_result();
-                    if ($pending instanceof mysqli_result) { $pending->free(); }
-                }
-
-                if (!$response)
-                {
-                    CloseDB($conn);
-                    return ['exito' => false, 'mensaje' => 'Error al procesar: ' . $item['nombre_producto']];
-                }
-            }
-
-            CloseDB($conn);
-
-            // 5. Generar y enviar el comprobante de pago por correo (HU07)
-            enviarComprobanteCompra(
-                $correoUsuario,
-                $nombreUsuario,
-                (int)$consVenta,
-                $lineasVenta,
-                $montoVentaBrut,
-                $impuestoVentaTot,
-                $montoVentaNet
-            );
-
-            return ['exito' => true, 'cons_venta' => $consVenta];
-        }
-        catch(Exception $e)
-        {
-            if (isset($conn)) { CloseDB($conn); }
-            AddError($e, 'ProcesarCompraCompletaModel');
-            return ['exito' => false, 'mensaje' => 'Error inesperado al procesar la compra.'];
-        }
-    }
-?>
+}

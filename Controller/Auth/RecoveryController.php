@@ -1,9 +1,12 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Auth/UsuarioModel.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/EmailService.php';
+IniciarSesionSegura();
+
+require_once __DIR__ . '/../../Model/Auth/UsuarioModel.php';
+require_once __DIR__ . '/../../Model/Shared/EmailService.php';
 
 function generarContrasennaTemporal(int $length = 10): string
 {
@@ -20,8 +23,7 @@ function generarContrasennaTemporal(int $length = 10): string
 
 function enviarCorreoRecuperacion(string $email, string $nombre, string $temporaryPassword): bool
 {
-    try
-    {
+    try {
         $mail = crearMailer();
         $mail->addAddress($email, $nombre);
         $mail->Subject = 'GameZone - Recuperacion de contrasena';
@@ -30,8 +32,8 @@ function enviarCorreoRecuperacion(string $email, string $nombre, string $tempora
         $safeTemporaryPassword = htmlspecialchars($temporaryPassword, ENT_QUOTES, 'UTF-8');
 
         $mail->Body = cargarPlantillaCorreo('recuperacion-contrasena.html', [
-            'NOMBRE'                => $safeName,
-            'CONTRASENA_TEMPORAL'   => $safeTemporaryPassword,
+            'NOMBRE' => $safeName,
+            'CONTRASENA_TEMPORAL' => $safeTemporaryPassword,
         ]);
 
         $mail->AltBody = "Hola {$nombre},\n\n"
@@ -42,20 +44,29 @@ function enviarCorreoRecuperacion(string $email, string $nombre, string $tempora
             . "Equipo GameZone";
 
         return $mail->send();
-    }
-    catch (Exception $e)
-    {
-        if (function_exists('AddError')) {
-            AddError($e, 'enviarCorreoRecuperacion');
-        }
+    } catch (Throwable $e) {
+        error_log(
+            'Error PHPMailer: ' . $e->getMessage()
+        );
+
         return false;
     }
 }
+
+// ==========================================
+// VALIDAR METODO HTTP
+// ==========================================
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php');
     exit;
 }
+
+// ==========================================
+// VALIDAR TOKEN CSRF
+// ==========================================
+
+ValidarTokenCSRF();
 
 $email = trim($_POST['email'] ?? '');
 
@@ -82,7 +93,12 @@ try {
 
     $passwordHash = password_hash($temporaryPassword, PASSWORD_DEFAULT);
 
-    if (!$usuarioModel->guardarContrasennaTemporal($email, $passwordHash)) {
+    if (
+        !$usuarioModel->guardarContrasennaTemporal(
+            (int) $user['consecutivo'],
+            $passwordHash
+        )
+    ) {
         header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
         exit;
     }
@@ -90,9 +106,10 @@ try {
     header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?success=1&email=' . urlencode($email));
     exit;
 } catch (Throwable $exception) {
-    if (function_exists('AddError')) {
-        AddError($exception, 'RecoveryController');
-    }
+    error_log(
+        'RecoveryController: ' .
+        $exception->getMessage()
+    );
 
     header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/recuperar-acceso.php?error=mail&email=' . urlencode($email));
     exit;

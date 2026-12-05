@@ -1,5 +1,9 @@
 <?php
-session_start();
+
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
+
+IniciarSesionSegura();
 
 $loginError = isset($_GET['error']);
 $loginSuccess = isset($_GET['success']);
@@ -76,6 +80,7 @@ $savedEmail = htmlspecialchars($rawEmail, ENT_QUOTES, 'UTF-8');
                         </div>
 
                         <form id="loginForm" action="/ProyectoLenguajesBaseDeDatos/Controller/Auth/LoginController.php" method="POST" novalidate>
+                            <?php echo CampoCSRF(); ?>
                             <div class="mb-3">
                                 <label for="email" class="form-label">Correo electrónico</label>
                                 <input

@@ -153,7 +153,7 @@
                     </button>
 
                     <a
-                        href="/AvanzadaWebProyecto/View/admin/historial-ventas.php"
+                        href="/ProyectoLenguajesBaseDeDatos/View/admin/historial-ventas.php"
                         class="btn btn-outline-secondary">
 
                         <i class="fas fa-eraser me-2"></i>Limpiar filtros

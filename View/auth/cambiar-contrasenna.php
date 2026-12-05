@@ -1,5 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
+
+IniciarSesionSegura();
 
 $usuario = $_SESSION['usuario'] ?? null;
 
@@ -25,12 +28,13 @@ $error = $_GET['error'] ?? '';
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="apple-touch-icon" href="/AvanzadaWebProyecto/public/assets/img/apple-icon.png">
+    <link rel="apple-touch-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/apple-icon.png">
     <link rel="shortcut icon" type="image/x-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/favicon.ico">
 
     <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/templatemo.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;700;900&display=swap">
     <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/fontawesome.min.css">
     <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/login.css">
 </head>
@@ -39,11 +43,13 @@ $error = $_GET['error'] ?? '';
 
     <nav class="navbar navbar-expand-lg navbar-light shadow">
         <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand text-success logo h1 align-self-center" href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">
+            <a class="navbar-brand text-success logo h1 align-self-center"
+                href="/ProyectoLenguajesBaseDeDatos/View/shop/index.php">
                 GameZone
             </a>
             <div class="navbar align-self-center d-flex gap-2">
-                <span class="small text-muted">Actualizando acceso de <?php echo htmlspecialchars((string) $usuario['nombre'], ENT_QUOTES, 'UTF-8'); ?></span>
+                <span class="small text-muted">Actualizando acceso de
+                    <?php echo htmlspecialchars((string) $usuario['nombre'], ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
         </div>
     </nav>
@@ -55,7 +61,8 @@ $error = $_GET['error'] ?? '';
                     <div class="login-card">
                         <div class="login-card__header">
                             <h1 class="login-card__title">Cambiar contrase&ntilde;a</h1>
-                            <p class="login-card__subtitle">Debes definir una nueva contrase&ntilde;a de al menos 8 caracteres para continuar.</p>
+                            <p class="login-card__subtitle">Debes definir una nueva contrase&ntilde;a de al menos 8
+                                caracteres para continuar.</p>
                         </div>
 
                         <div class="alert alert-danger <?php echo $error !== '' ? '' : 'd-none'; ?>" role="alert">
@@ -73,7 +80,8 @@ $error = $_GET['error'] ?? '';
                             </span>
                         </div>
 
-                        <form action="/ProyectoLenguajesBaseDeDatos/Controller/Auth/ChangePasswordController.php" method="POST" novalidate>
+                        <form action="/ProyectoLenguajesBaseDeDatos/Controller/Auth/ChangePasswordController.php"
+                            method="POST" novalidate>
                             <div class="mb-3">
                                 <label for="newPassword" class="form-label">Nueva contrase&ntilde;a</label>
                                 <div class="input-group">
@@ -89,17 +97,25 @@ $error = $_GET['error'] ?? '';
                             <div class="mb-4">
                                 <label for="confirmPassword" class="form-label">Confirmar contrase&ntilde;a</label>
                                 <div class="input-group">
-                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
-                                        placeholder="Repite la nueva contrase&ntilde;a" minlength="8" required>
+                                    <input type="password" class="form-control" id="confirmPassword"
+                                        name="confirmPassword" placeholder="Repite la nueva contrase&ntilde;a"
+                                        minlength="8" required>
                                     <button class="btn btn-outline-secondary" type="button"
                                         onclick="togglePassword('confirmPassword', this)">
                                         <i class="fa fa-eye"></i>
                                     </button>
                                 </div>
                             </div>
-
+                            
                             <button type="submit" class="btn btn-success w-100 btn-lg">
                                 Actualizar contrase&ntilde;a
+                            </button>
+                        </form>
+                        <form action="/ProyectoLenguajesBaseDeDatos/Controller/Auth/LogoutController.php" method="POST"
+                            class="mt-3">
+                            <?php echo CampoCSRF(); ?>
+                            <button type="submit" class="btn btn-outline-secondary w-100">
+                                Cerrar sesi&oacute;n
                             </button>
                         </form>
                     </div>

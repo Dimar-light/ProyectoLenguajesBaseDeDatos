@@ -1,40 +1,50 @@
+
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shop/ProductoModel.php';
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
 
-    if(session_status() == PHP_SESSION_NONE)
-    {
-        session_start();
-    }
+require_once __DIR__ . '/../../Model/Shared/Session.php';
 
-    function ObtenerCatalogoTienda(): array
-    {
-        return ConsultarCatalogoTiendaModel();
-    }
+IniciarSesionSegura();
 
-    function ObtenerMapaCategoriasTienda(?array $categoriasYaConsultadas = null): array
-    {
-        return ConsultarMapaCategoriasTiendaModel($categoriasYaConsultadas);
-    }
+require_once __DIR__ . '/../../Model/Shop/ProductoModel.php';
+require_once __DIR__ . '/../../Model/Shared/UtilitarioModel.php';
 
-    function ObtenerProductoDetalle(int $consProducto)
-    {
-        return ConsultarProductoModel($consProducto);
-    }
+function ObtenerCatalogoTienda(): array
+{
+    return ConsultarCatalogoTiendaModel();
+}
 
-    function ObtenerProductosActivosTienda(): array
-    {
-        return ConsultarProductosActivosModel();
-    }
+function ObtenerMapaCategoriasTienda(
+    ?array $categoriasYaConsultadas = null
+): array
+{
+    return ConsultarMapaCategoriasTiendaModel(
+        $categoriasYaConsultadas
+    );
+}
 
-    function ObtenerProductosRelacionados(array $productos, int $consCategoria, int $consProductoExcluir, int $limite = 4): array
-    {
-        $relacionados = array_filter(
-            $productos,
-            fn($p) => (int)($p['cons_categoria'] ?? 0) === $consCategoria
-                      && (int)$p['cons_producto'] !== $consProductoExcluir
-        );
+function ObtenerProductoDetalle(int $consProducto)
+{
+    return ConsultarProductoModel($consProducto);
+}
 
-        return array_slice($relacionados, 0, $limite);
-    }
-?>
+function ObtenerProductosActivosTienda(): array
+{
+    return ConsultarProductosActivosModel();
+}
+
+function ObtenerProductosRelacionados(
+    array $productos,
+    int $consCategoria,
+    int $consProductoExcluir,
+    int $limite = 4
+): array
+{
+    $relacionados = array_filter(
+        $productos,
+        fn($p) =>
+            (int)($p['cons_categoria'] ?? 0) === $consCategoria
+            && (int)$p['cons_producto'] !== $consProductoExcluir
+    );
+
+    return array_slice($relacionados, 0, $limite);
+}

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Auth/RegisterController.php';
 ?>
 <!DOCTYPE html>
@@ -42,6 +43,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controll
                     <?php endif; ?>
 
                     <form action="" method="POST" novalidate>
+                        <?php echo CampoCSRF(); ?>
 
                         <div class="mb-3">
                             <label class="form-label">Nombre completo</label>

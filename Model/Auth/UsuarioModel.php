@@ -1,175 +1,339 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shared/UtilitarioModel.php';
+
+require_once __DIR__ . '/../Shared/Database.php';
 
 class UsuarioModel
 {
-
-    public function validarLogin($correo, $contrasenna)
+    public function validarSesionUsuario(int $idUsuario): ?array
     {
+        $conn = null;
+        $stmt = null;
+        $cursor = null;
+
         try {
-            $conn = OpenDB();
+            $conn = Database::getConnection();
 
-            $correoEscapado = $conn->real_escape_string($correo);
-            $claveEscapada = $conn->real_escape_string($contrasenna);
+            $sql = "BEGIN
+                    sp_validar_sesion_usuario(
+                        :id_usuario,
+                        :resultado
+                    );
+                END;";
 
-            $sql = "CALL spValidarLogin('$correoEscapado', '$claveEscapada')";
-            $response = $conn->query($sql);
+            $stmt = oci_parse($conn, $sql);
+            $cursor = oci_new_cursor($conn);
 
-            $usuario = null;
-            if ($response && $fila = $response->fetch_assoc()) {
-                $usuario = $fila;
+            if (!$stmt || !$cursor) {
+                throw new RuntimeException(
+                    'No fue posible preparar la validacion.'
+                );
             }
 
-            CloseDB($conn);
-            return $usuario;
-        } catch (Exception $ex) {
-            AddError($ex, "validarLogin");
-            return null;
+            oci_bind_by_name(
+                $stmt,
+                ':id_usuario',
+                $idUsuario,
+                -1,
+                SQLT_INT
+            );
+
+            oci_bind_by_name(
+                $stmt,
+                ':resultado',
+                $cursor,
+                -1,
+                OCI_B_CURSOR
+            );
+
+            if (!oci_execute($stmt, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($stmt);
+                throw new RuntimeException($error['message']);
+            }
+
+            if (!oci_execute($cursor, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($cursor);
+                throw new RuntimeException($error['message']);
+            }
+
+            $usuario = oci_fetch_assoc($cursor);
+
+            return $usuario ?: null;
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'validarSesionUsuario: ' .
+                $e->getMessage()
+            );
+
+            throw $e;
+
+        } finally {
+
+            if ($cursor) {
+                oci_free_statement($cursor);
+            }
+
+            if ($stmt) {
+                oci_free_statement($stmt);
+            }
+
+            if ($conn) {
+                oci_close($conn);
+            }
         }
     }
 
-    private function limpiarResultadosPendientes(mysqli $connection): void
+
+    public function buscarPorCorreo(string $correo): ?array
     {
-        while ($connection->more_results() && $connection->next_result()) {
-            $pendingResult = $connection->store_result();
-            if ($pendingResult instanceof mysqli_result) {
-                $pendingResult->free();
+        $connection = null;
+        $statement = null;
+        $cursor = null;
+
+        try {
+
+            $connection = Database::getConnection();
+
+            $cursor = oci_new_cursor($connection);
+
+            $sql = "BEGIN
+                    sp_buscar_usuario_correo(
+                        :correo,
+                        :resultado
+                    );
+                END;";
+
+            $statement = oci_parse($connection, $sql);
+
+            if (!$statement || !$cursor) {
+                throw new RuntimeException(
+                    'No fue posible preparar la consulta.'
+                );
+            }
+
+            oci_bind_by_name(
+                $statement,
+                ':correo',
+                $correo
+            );
+
+            oci_bind_by_name(
+                $statement,
+                ':resultado',
+                $cursor,
+                -1,
+                OCI_B_CURSOR
+            );
+
+            if (!oci_execute($statement, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($statement);
+                throw new RuntimeException($error['message']);
+            }
+
+            if (!oci_execute($cursor, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($cursor);
+                throw new RuntimeException($error['message']);
+            }
+
+            $usuario = oci_fetch_assoc($cursor);
+
+            return $usuario ?: null;
+
+        } catch (Throwable $exception) {
+
+            error_log(
+                'Error en buscarPorCorreo: ' .
+                $exception->getMessage()
+            );
+
+            return null;
+
+        } finally {
+
+            if ($cursor) {
+                oci_free_statement($cursor);
+            }
+
+            if ($statement) {
+                oci_free_statement($statement);
+            }
+
+            if ($connection) {
+                oci_close($connection);
             }
         }
     }
-
-  public function buscarPorCorreo(string $correo): ?array
-{
-    $connection = null;
-
-    try {
-        $connection = OpenDB();
-        
-        $sql = "SELECT u.consecutivo, u.identificacion, u.nombre, u.correoElectronico, 
-                       u.contrasenna, u.requiereCambioContrasenna, u.estado, u.consecutivoRol,
-                       r.descripcion AS rolDescripcion
-                FROM usuario u
-                INNER JOIN rol r ON r.consecutivo = u.consecutivoRol
-                WHERE u.correoElectronico = ?
-                LIMIT 1";
-
-        $statement = $connection->prepare($sql);
-
-        if (!$statement) {
-            throw new RuntimeException('No fue posible preparar la consulta de inicio de sesión.');
-        }
-
-        $statement->bind_param('s', $correo);
-        $statement->execute();
-        $result = $statement->get_result();
-        $usuario = $result ? $result->fetch_assoc() : null;
-
-        $statement->close();
-        CloseDB($connection);
-
-        if ($usuario && !isset($usuario['rolDescripcion'])) {
-            $usuario['rolDescripcion'] = ((int)$usuario['consecutivoRol'] === 1) ? 'Administrador' : 'Cliente';
-        }
-
-        return $usuario ?: null;
-
-    } catch (Throwable $exception) {
-        if ($connection instanceof mysqli) {
-            CloseDB($connection);
-        }
-        if (function_exists('AddError')) {
-            AddError($exception, 'buscarPorCorreo');
-        }
-        return null;
-    }
-}
 
     public function buscarParaRecuperacion(string $correo): ?array
     {
-        $connection = null;
+        $conn = null;
+        $stmt = null;
+        $cursor = null;
 
         try {
-            $connection = OpenDB();
-            $statement = $connection->prepare('CALL spValidarCorreoRecuperacion(?)');
+            $conn = Database::getConnection();
 
-            if (!$statement) {
-                throw new RuntimeException('No fue posible preparar la recuperación de contraseña.');
+            $sql = "BEGIN
+                    sp_buscar_usuario_recuperacion(
+                        :correo,
+                        :resultado
+                    );
+                END;";
+
+            $stmt = oci_parse($conn, $sql);
+            $cursor = oci_new_cursor($conn);
+
+            if (!$stmt || !$cursor) {
+                throw new RuntimeException(
+                    'No se pudo preparar la consulta.'
+                );
             }
 
-            $statement->bind_param('s', $correo);
-            $statement->execute();
-            $result = $statement->get_result();
-            $usuario = $result ? $result->fetch_assoc() : null;
+            oci_bind_by_name($stmt, ':correo', $correo);
 
-            $statement->close();
-            $this->limpiarResultadosPendientes($connection);
-            CloseDB($connection);
+            oci_bind_by_name(
+                $stmt,
+                ':resultado',
+                $cursor,
+                -1,
+                OCI_B_CURSOR
+            );
+
+            if (!oci_execute($stmt, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($stmt);
+                throw new RuntimeException($error['message']);
+            }
+
+            if (!oci_execute($cursor, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($cursor);
+                throw new RuntimeException($error['message']);
+            }
+
+            $usuario = oci_fetch_assoc($cursor);
 
             return $usuario ?: null;
-        } catch (Throwable $exception) {
-            if ($connection instanceof mysqli) {
-                CloseDB($connection);
-            }
-            AddError($exception, 'buscarParaRecuperacion');
+        } catch (Throwable $e) {
+            error_log(
+                'buscarParaRecuperacion: ' .
+                $e->getMessage()
+            );
+
             return null;
+        } finally {
+            if ($cursor) {
+                oci_free_statement($cursor);
+            }
+
+            if ($stmt) {
+                oci_free_statement($stmt);
+            }
+
+            if ($conn) {
+                oci_close($conn);
+            }
         }
     }
 
-    public function guardarContrasennaTemporal(string $correo, string $passwordHash): bool
-    {
-        $connection = null;
+    public function guardarContrasennaTemporal(
+        int $consecutivo,
+        string $hash
+    ): bool {
+        $sql = "BEGIN
+                sp_guardar_contrasena_temporal(
+                    :id,
+                    :contrasena
+                );
+            END;";
 
-        try {
-            $connection = OpenDB();
-            $statement = $connection->prepare('CALL spGuardarContrasennaTemporal(?, ?)');
-
-            if (!$statement) {
-                throw new RuntimeException('No fue posible guardar la contraseña temporal.');
-            }
-
-            $statement->bind_param('ss', $correo, $passwordHash);
-            $statement->execute();
-            $statement->close();
-
-            $this->limpiarResultadosPendientes($connection);
-            CloseDB($connection);
-
-            return true;
-        } catch (Throwable $exception) {
-            if ($connection instanceof mysqli) {
-                CloseDB($connection);
-            }
-            AddError($exception, 'guardarContrasennaTemporal');
-            return false;
-        }
+        return $this->ejecutarCambioContrasennaOracle(
+            $sql,
+            $consecutivo,
+            $hash
+        );
     }
 
-    public function actualizarContrasenna(int $consecutivoUsuario, string $passwordHash): bool
-    {
-        $connection = null;
+    public function actualizarContrasenna(
+        int $consecutivo,
+        string $hash
+    ): bool {
+        $sql = "BEGIN
+                    sp_actualizar_contrasena(
+                        :id,
+                        :contrasena
+                    );
+                END;";
+
+        return $this->ejecutarCambioContrasennaOracle(
+            $sql,
+            $consecutivo,
+            $hash
+        );
+    }
+
+    private function ejecutarCambioContrasennaOracle(
+        string $sql,
+        int $consecutivo,
+        string $hash
+    ): bool {
+        $conn = null;
+        $stmt = null;
 
         try {
-            $connection = OpenDB();
-            $statement = $connection->prepare('CALL spActualizarContrasennaUsuario(?, ?)');
+            $conn = Database::getConnection();
 
-            if (!$statement) {
-                throw new RuntimeException('No fue posible preparar el cambio de contraseña.');
+            $stmt = oci_parse($conn, $sql);
+
+            if (!$stmt) {
+                throw new RuntimeException(
+                    'No se pudo preparar la operacion.'
+                );
             }
 
-            $statement->bind_param('is', $consecutivoUsuario, $passwordHash);
-            $statement->execute();
-            $statement->close();
+            oci_bind_by_name(
+                $stmt,
+                ':id',
+                $consecutivo,
+                -1,
+                SQLT_INT
+            );
 
-            $this->limpiarResultadosPendientes($connection);
-            CloseDB($connection);
+            oci_bind_by_name(
+                $stmt,
+                ':contrasena',
+                $hash
+            );
+
+            if (!oci_execute($stmt, OCI_NO_AUTO_COMMIT)) {
+                $error = oci_error($stmt);
+                throw new RuntimeException($error['message']);
+            }
+
+            if (!oci_commit($conn)) {
+                $error = oci_error($conn);
+                throw new RuntimeException($error['message']);
+            }
 
             return true;
-        } catch (Throwable $exception) {
-            if ($connection instanceof mysqli) {
-                CloseDB($connection);
+        } catch (Throwable $e) {
+            if ($conn) {
+                oci_rollback($conn);
             }
-            AddError($exception, 'actualizarContrasenna');
+
+            error_log(
+                'ejecutarCambioContrasennaOracle: ' .
+                $e->getMessage()
+            );
+
             return false;
+        } finally {
+            if ($stmt) {
+                oci_free_statement($stmt);
+            }
+
+            if ($conn) {
+                oci_close($conn);
+            }
         }
     }
 }

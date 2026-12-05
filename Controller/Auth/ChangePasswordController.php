@@ -1,52 +1,121 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Auth/UsuarioModel.php';
+IniciarSesionSegura();
+
+require_once __DIR__ . '/../../Model/Auth/UsuarioModel.php';
+
+$rutaBase = '/ProyectoLenguajesBaseDeDatos';
+
+// ==========================================
+// VALIDAR METODO HTTP
+// ==========================================
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php');
+    header(
+        "Location: $rutaBase/View/auth/cambiar-contrasenna.php"
+    );
     exit;
 }
+
+// ==========================================
+// VALIDAR TOKEN CSRF
+// ==========================================
+
+ValidarTokenCSRF();
 
 $usuario = $_SESSION['usuario'] ?? null;
 
 if (!$usuario) {
-    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
+    header(
+        "Location: $rutaBase/View/auth/login.php"
+    );
     exit;
 }
 
-$newPassword = trim($_POST['newPassword'] ?? '');
-$confirmPassword = trim($_POST['confirmPassword'] ?? '');
+if (
+    (int) ($usuario['requiereCambioContrasenna'] ?? 0) !== 1
+) {
+    http_response_code(403);
+
+    exit(
+        'No tienes un cambio de contrasena pendiente.'
+    );
+}
+
+$newPassword = $_POST['newPassword'] ?? '';
+$confirmPassword = $_POST['confirmPassword'] ?? '';
+
+if (
+    !is_string($newPassword) ||
+    !is_string($confirmPassword)
+) {
+    header(
+        "Location: $rutaBase/View/auth/cambiar-contrasenna.php?error=mismatch"
+    );
+    exit;
+}
 
 if (strlen($newPassword) < 8) {
-    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?error=length');
+    header(
+        "Location: $rutaBase/View/auth/cambiar-contrasenna.php?error=length"
+    );
     exit;
 }
 
 if ($newPassword !== $confirmPassword) {
-    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?error=mismatch');
+    header(
+        "Location: $rutaBase/View/auth/cambiar-contrasenna.php?error=mismatch"
+    );
     exit;
 }
 
 try {
     $usuarioModel = new UsuarioModel();
-    $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+
+    $passwordHash = password_hash(
+        $newPassword,
+        PASSWORD_DEFAULT
+    );
+
     $userId = (int) $usuario['consecutivo'];
 
-    if (!$usuarioModel->actualizarContrasenna($userId, $passwordHash)) {
-        throw new RuntimeException('No fue posible actualizar la contraseña.');
+    if (
+        !$usuarioModel->actualizarContrasenna(
+            $userId,
+            $passwordHash
+        )
+    ) {
+        throw new RuntimeException(
+            'No fue posible actualizar la contraseña.'
+        );
     }
 
-    $_SESSION['usuario']['requiereCambioContrasenna'] = 0;
+    $correo = (string) $usuario['correoElectronico'];
 
-    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php?passwordChanged=1&email=' . urlencode((string) $usuario['correoElectronico']));
+    // Cerrar la sesion despues del cambio
+
+    CerrarSesionSegura();
+
+    header(
+        "Location: $rutaBase/View/auth/login.php?passwordChanged=1&email=" .
+        urlencode($correo)
+    );
+
     exit;
-} catch (Throwable $exception) {
-    if (function_exists('AddError')) {
-        AddError($exception, 'ChangePasswordController');
-    }
 
-    header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/cambiar-contrasenna.php?error=server');
+} catch (Throwable $exception) {
+
+    error_log(
+        'ChangePasswordController: ' .
+        $exception->getMessage()
+    );
+
+    header(
+        "Location: $rutaBase/View/auth/cambiar-contrasenna.php?error=server"
+    );
+
     exit;
 }

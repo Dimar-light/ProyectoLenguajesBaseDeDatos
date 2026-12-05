@@ -1,26 +1,64 @@
+
 <?php
 
 class Database
 {
-    private const DB_HOST = '127.0.0.1';
-    private const DB_NAME = 'GamezoneDB';
-    private const DB_USER = 'root';
-    private const DB_PASSWORD = '';
-
-    public static function getConnection(): mysqli
+    public static function getConnection()
     {
-        $connection = new mysqli(
-            self::DB_HOST,
-            self::DB_USER,
-            self::DB_PASSWORD,
-            self::DB_NAME
+        $config = require 'C:/Oracle/gamezone_config.php';
+
+        putenv('TNS_ADMIN=' . $config['wallet']);
+
+        $connection = @oci_connect(
+            $config['usuario'],
+            $config['contrasena'],
+            $config['servicio'],
+            'AL32UTF8'
         );
 
-        if ($connection->connect_error) {
-            throw new RuntimeException('No fue posible conectarse a la base de datos.');
+        if (!$connection) {
+            $error = oci_error();
+
+            throw new RuntimeException(
+                $error['message']
+            );
         }
 
-        $connection->set_charset('utf8mb4');
+        // Configurar la sesion de Oracle
+        $comandos = [
+            'ALTER SESSION DISABLE PARALLEL DML',
+            'ALTER SESSION DISABLE PARALLEL QUERY'
+        ];
+
+        foreach ($comandos as $sql) {
+
+            $stmt = oci_parse($connection, $sql);
+
+            if (!$stmt) {
+
+                $error = oci_error($connection);
+
+                oci_close($connection);
+
+                throw new RuntimeException(
+                    $error['message']
+                );
+            }
+
+            if (!oci_execute($stmt, OCI_NO_AUTO_COMMIT)) {
+
+                $error = oci_error($stmt);
+
+                oci_free_statement($stmt);
+                oci_close($connection);
+
+                throw new RuntimeException(
+                    $error['message']
+                );
+            }
+
+            oci_free_statement($stmt);
+        }
 
         return $connection;
     }

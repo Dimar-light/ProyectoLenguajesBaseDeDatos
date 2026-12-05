@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
 
 $recoverError = $_GET['error'] ?? '';
 $recoverSuccess = isset($_GET['success']);
@@ -79,6 +80,7 @@ $savedEmail = htmlspecialchars($_GET['email'] ?? '', ENT_QUOTES, 'UTF-8');
                     </div>
 
                     <form id="recoverForm" action="/ProyectoLenguajesBaseDeDatos/Controller/Auth/RecoveryController.php" method="POST" novalidate>
+                        <?php echo CampoCSRF(); ?>
 
                         <div class="mb-4">
                             <label for="recoveryEmail" class="form-label">Correo electrónico</label>

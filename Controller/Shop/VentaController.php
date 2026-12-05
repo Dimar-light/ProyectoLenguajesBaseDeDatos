@@ -1,41 +1,62 @@
 <?php
 
-include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Model/Shop/InventarioModel.php';
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
 
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
+IniciarSesionSegura();
+
+require_once __DIR__ . '/../../Model/Shop/InventarioModel.php';
+require_once __DIR__ . '/../../Model/Shop/CarritoModel.php';
+
+$rutaBase = '/ProyectoLenguajesBaseDeDatos';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php");
+    header("Location: $rutaBase/View/shop/shop.php");
     exit();
 }
+
+ValidarTokenCSRF();
 
 if (!isset($_SESSION['usuario'])) {
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php");
+    header("Location: $rutaBase/View/auth/login.php");
     exit();
 }
 
-if (!isset($_SESSION['carrito']) || empty($_SESSION['carrito'])) {
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/shop.php");
-    exit();
+$consecutivoUsuario = (int)($_SESSION['usuario']['consecutivo'] ?? 0);
+$rolUsuario = (int)($_SESSION['usuario']['consecutivoRol'] ?? 0);
+
+if ($consecutivoUsuario <= 0 || $rolUsuario !== 2) {
+    http_response_code(403);
+    exit('No tiene autorización para realizar compras.');
 }
 
-$consecutivoUsuario = $_SESSION['usuario']['consecutivo'];
-$correoUsuario       = $_SESSION['usuario']['correoElectronico'];
-$nombreUsuario       = $_SESSION['usuario']['nombre'];
+// Procesar compra en Oracle
+$resultado = ProcesarCompraCompletaModel($consecutivoUsuario);
 
-$resultado = ProcesarCompraCompletaModel($consecutivoUsuario, $correoUsuario, $nombreUsuario, $_SESSION['carrito']);
-
-if (!$resultado['exito'])
-{
+if (!$resultado['exito']) {
     $_SESSION['error_venta'] = $resultado['mensaje'];
-    header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/carrito.php");
+    SincronizarCarritoModel($consecutivoUsuario);
+    header("Location: $rutaBase/View/shop/carrito.php");
     exit();
 }
 
-unset($_SESSION['carrito']);
-$_SESSION['cons_venta_confirmacion'] = $resultado['cons_venta'];
+$consVenta = (int)$resultado['cons_venta'];
 
-header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/confirmacion.php");
+unset($_SESSION['carrito'], $_SESSION['error_venta']);
+$_SESSION['cons_venta_confirmacion'] = $consVenta;
+
+// Enviar comprobante después del commit
+$correoEnviado = false;
+
+try {
+    require_once __DIR__ . '/../../Model/Shop/ComprobanteModel.php';
+
+    $correoEnviado = EnviarComprobanteVentaModel($consVenta, $consecutivoUsuario);
+} catch (Throwable $e) {
+    error_log('VentaController - Comprobante: ' . $e->getMessage());
+}
+
+$_SESSION['correo_comprobante_enviado'] = $correoEnviado;
+
+header("Location: $rutaBase/View/shop/confirmacion.php");
 exit();

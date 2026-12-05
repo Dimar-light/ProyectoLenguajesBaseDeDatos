@@ -1,5 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
+
+IniciarSesionSegura();
 
 $usuarioActivo = $_SESSION['usuario'] ?? null;
 $usarLayoutInterno = $usuarioActivo !== null;
@@ -148,6 +151,7 @@ if ($usarLayoutInterno) {
                     <?php endif; ?>
 
                     <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/ContactController.php" method="post" role="form">
+                        <?php echo CampoCSRF(); ?>
                         <div class="row">
                             <div class="form-group col-md-6 mb-3">
                                 <label for="contact-name">Nombre</label>

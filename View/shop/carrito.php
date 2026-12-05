@@ -1,11 +1,25 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-    ini_set('display_errors', 1);
-error_reporting(E_ALL);
-}
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
+
+IniciarSesionSegura();
+
+require_once __DIR__ . '/../../Model/Shop/CarritoModel.php';
 
 $usuarioActivo = $_SESSION['usuario'] ?? null;
+
+if ($usuarioActivo !== null) {
+    $idUsuario = (int) (
+        $usuarioActivo['consecutivo'] ?? 0
+    );
+
+    $carrito = $idUsuario > 0
+        ? SincronizarCarritoModel($idUsuario)
+        : [];
+} else {
+    unset($_SESSION['carrito']);
+    $carrito = [];
+}
 
 if (!$usuarioActivo) {
     header('Location: /ProyectoLenguajesBaseDeDatos/View/auth/login.php');
@@ -17,21 +31,19 @@ if ($usuarioActivo && !empty($usuarioActivo['requiereCambioContrasenna'])) {
     exit;
 }
 
-$carrito = $_SESSION['carrito'] ?? [];
-
 // Calcular totales
-$montoVentaBrut   = 0;
+$montoVentaBrut = 0;
 $impuestoVentaTot = 0;
-$montoVentaNet    = 0;
+$montoVentaNet = 0;
 
 foreach ($carrito as $item) {
-    $monto    = $item['precio'] * $item['cantidad'];
+    $monto = $item['precio'] * $item['cantidad'];
     $impuesto = $monto * 0.13;
-    $neto     = $monto + $impuesto;
+    $neto = $monto + $impuesto;
 
-    $montoVentaBrut   += $monto;
+    $montoVentaBrut += $monto;
     $impuestoVentaTot += $impuesto;
-    $montoVentaNet    += $neto;
+    $montoVentaNet += $neto;
 }
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Shop/ShopController.php';
@@ -48,7 +60,8 @@ MostrarHeader([
         <div class="w-100 d-flex justify-content-between">
             <div>
                 <i class="fa fa-envelope mx-2"></i>
-                <a class="navbar-sm-brand text-light text-decoration-none" href="mailto:hola@gamezone.com">hola@gamezone.com</a>
+                <a class="navbar-sm-brand text-light text-decoration-none"
+                    href="mailto:hola@gamezone.com">hola@gamezone.com</a>
                 <i class="fa fa-phone mx-2"></i>
                 <a class="navbar-sm-brand text-light text-decoration-none" href="tel:555-123-4567">555-123-4567</a>
             </div>
@@ -58,16 +71,52 @@ MostrarHeader([
 
 <div class="container py-5">
 
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.php" class="text-success">Inicio</a></li>
-            <li class="breadcrumb-item"><a href="shop.php" class="text-success">Tienda</a></li>
-            <li class="breadcrumb-item active">Carrito</li>
-        </ol>
-    </nav>
-
     <h2 class="mb-4"><i class="fas fa-shopping-cart me-2"></i>Mi Carrito</h2>
+
+
+    <?php if (isset($_SESSION['msg_carrito'])): ?>
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <?php
+            echo htmlspecialchars(
+                $_SESSION['msg_carrito'],
+                ENT_QUOTES,
+                'UTF-8'
+            );
+
+            unset($_SESSION['msg_carrito']);
+            ?>
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    <?php endif; ?>
+
+
+    <?php if (isset($_SESSION['error_carrito'])): ?>
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <?php
+            echo htmlspecialchars(
+                $_SESSION['error_carrito'],
+                ENT_QUOTES,
+                'UTF-8'
+            );
+
+            unset($_SESSION['error_carrito']);
+            ?>
+
+            <button type="button" class="btn-close" data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    <?php endif; ?>
+
 
     <?php if (isset($_SESSION['error_venta'])): ?>
         <div class="alert alert-danger alert-dismissible fade show">
@@ -110,8 +159,8 @@ MostrarHeader([
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
                                                 <img src="<?php echo htmlspecialchars(PublicAssetUrl($item['imagen']), ENT_QUOTES, 'UTF-8'); ?>"
-                                                     alt="<?php echo htmlspecialchars($item['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>"
-                                                     style="width:70px; height:70px; object-fit:cover; border-radius:6px;">
+                                                    alt="<?php echo htmlspecialchars($item['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                    style="width:70px; height:70px; object-fit:cover; border-radius:6px;">
                                                 <span class="fw-medium">
                                                     <?php echo htmlspecialchars($item['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>
                                                 </span>
@@ -125,16 +174,16 @@ MostrarHeader([
 
                                         <!-- Cantidad (editable) -->
                                         <td class="text-center">
-                                            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST"
-                                                  class="d-flex align-items-center justify-content-center gap-2">
-                                                <input type="hidden" name="cons_producto" value="<?php echo $item['cons_producto']; ?>">
-                                                <input type="number" name="cantidad"
-                                                       value="<?php echo $item['cantidad']; ?>"
-                                                       min="1" class="form-control form-control-sm text-center"
-                                                       style="width:65px;">
+                                            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php"
+                                                method="POST" class="d-flex align-items-center justify-content-center gap-2">
+                                                <?php echo CampoCSRF(); ?>
+                                                <input type="hidden" name="cons_producto"
+                                                    value="<?php echo $item['cons_producto']; ?>">
+                                                <input type="number" name="cantidad" value="<?php echo $item['cantidad']; ?>"
+                                                    min="1" class="form-control form-control-sm text-center"
+                                                    style="width:65px;">
                                                 <button type="submit" name="btnActualizarCantidad"
-                                                        class="btn btn-outline-secondary btn-sm"
-                                                        title="Actualizar">
+                                                    class="btn btn-outline-secondary btn-sm" title="Actualizar">
                                                     <i class="fas fa-sync-alt"></i>
                                                 </button>
                                             </form>
@@ -147,11 +196,13 @@ MostrarHeader([
 
                                         <!-- Eliminar -->
                                         <td class="text-center">
-                                            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST">
-                                                <input type="hidden" name="cons_producto" value="<?php echo $item['cons_producto']; ?>">
+                                            <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php"
+                                                method="POST">
+                                                <?php echo CampoCSRF(); ?>
+                                                <input type="hidden" name="cons_producto"
+                                                    value="<?php echo $item['cons_producto']; ?>">
                                                 <button type="submit" name="btnEliminarProducto"
-                                                        class="btn btn-outline-danger btn-sm"
-                                                        title="Eliminar">
+                                                    class="btn btn-outline-danger btn-sm" title="Eliminar">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </form>
@@ -164,10 +215,11 @@ MostrarHeader([
                 </div>
 
                 <!-- Vaciar carrito -->
-                <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST" class="mb-4">
-                    <button type="submit" name="btnVaciarCarrito"
-                            class="btn btn-outline-danger btn-sm"
-                            onclick="return confirm('¿Seguro que deseas vaciar el carrito?')">
+                <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/CarritoController.php" method="POST"
+                    class="mb-4">
+                    <?php echo CampoCSRF(); ?>
+                    <button type="submit" name="btnVaciarCarrito" class="btn btn-outline-danger btn-sm"
+                        onclick="return confirm('¿Seguro que deseas vaciar el carrito?')">
                         <i class="fas fa-trash me-1"></i>Vaciar carrito
                     </button>
                     <a href="shop.php" class="btn btn-outline-secondary btn-sm ms-2">
@@ -199,6 +251,7 @@ MostrarHeader([
 
                         <!-- Confirmar compra -->
                         <form action="/ProyectoLenguajesBaseDeDatos/Controller/Shop/VentaController.php" method="POST">
+                            <?php echo CampoCSRF(); ?>
                             <button type="submit" name="btnProcesarCompra" class="btn btn-success w-100 btn-lg">
                                 <i class="fas fa-check-circle me-2"></i>Confirmar compra
                             </button>

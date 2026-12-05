@@ -1,7 +1,8 @@
 <?php
-if (session_status() == PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../../Model/Shared/Session.php';
+require_once __DIR__ . '/../../Model/Shared/Csrf.php';
+
+IniciarSesionSegura();
 
 if (!isset($_SESSION['usuario']['consecutivoRol']) || $_SESSION['usuario']['consecutivoRol'] != 1) {
     header("Location: /ProyectoLenguajesBaseDeDatos/View/shop/index.php");
@@ -19,7 +20,7 @@ MostrarHeader([
 ]);
 ?>
 
-<div class="container mt-4">
+<div class="container mt-4 mb-5">
     <h2 class="mb-4"><i class="fa fa-boxes"></i> Control de Inventario</h2>
 
     <?php if (isset($_SESSION['msg_inventario'])): ?>
@@ -38,6 +39,7 @@ MostrarHeader([
         <div class="card-header bg-dark text-white"><strong>Registrar Movimiento manual</strong></div>
         <div class="card-body">
             <form action="/ProyectoLenguajesBaseDeDatos/Controller/Inventory/InventarioController.php" method="POST">
+                <?php echo CampoCSRF(); ?>
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label">Seleccionar Producto</label>

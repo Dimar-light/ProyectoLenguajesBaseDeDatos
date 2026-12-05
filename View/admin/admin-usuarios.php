@@ -1,20 +1,20 @@
 <?php
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Admin/AdminUsuarioController.php';
-    include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/Controller/Admin/AdminUsuarioController.php';
+include_once $_SERVER['DOCUMENT_ROOT'] . '/ProyectoLenguajesBaseDeDatos/View/layouts/LayoutInterno.php';
 
-    function LimpiarTexto($valor)
-    {
-        return htmlspecialchars($valor ?? '', ENT_QUOTES, 'UTF-8');
-    }
+function LimpiarTexto($valor)
+{
+    return htmlspecialchars($valor ?? '', ENT_QUOTES, 'UTF-8');
+}
 
-    MostrarHeader([
-        'titulo' => 'GameZone | Gestión de usuarios',
-        'navActivo' => 'admin-usuarios',
-        'extraHead' => '
+MostrarHeader([
+    'titulo' => 'GameZone | Gestión de usuarios',
+    'navActivo' => 'admin-usuarios',
+    'extraHead' => '
     <link rel="apple-touch-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/apple-icon.png">
     <link rel="shortcut icon" type="image/x-icon" href="/ProyectoLenguajesBaseDeDatos/public/assets/img/favicon.ico">
     <link rel="stylesheet" href="/ProyectoLenguajesBaseDeDatos/public/assets/css/login.css">',
-    ]);
+]);
 ?>
 <main class="login-page">
     <section class="login-section align-items-start">
@@ -34,16 +34,15 @@
             </div>
 
             <?php
-                if(isset($_POST["Mensaje"]))
-                {
-                    $tipoMensaje = isset($_POST["TipoMensaje"])
-                        ? $_POST["TipoMensaje"]
-                        : "danger";
+            if (isset($_POST["Mensaje"])) {
+                $tipoMensaje = isset($_POST["TipoMensaje"])
+                    ? $_POST["TipoMensaje"]
+                    : "danger";
 
-                    echo '<div class="alert alert-' . $tipoMensaje . ' text-center">'
-                         . LimpiarTexto($_POST["Mensaje"])
-                         . '</div>';
-                }
+                echo '<div class="alert alert-' . $tipoMensaje . ' text-center">'
+                    . LimpiarTexto($_POST["Mensaje"])
+                    . '</div>';
+            }
             ?>
 
             <div class="row g-4">
@@ -52,7 +51,7 @@
 
                     <div class="login-card">
 
-                        <?php if($usuarioEditar != null): ?>
+                        <?php if ($usuarioEditar != null): ?>
 
                             <h2 class="h5 fw-bold mb-3">
                                 Editar usuario
@@ -63,29 +62,21 @@
                             </div>
 
                             <form action="" method="post">
+                                <?php echo CampoCSRF(); ?>
 
-                                <input
-                                    type="hidden"
-                                    name="consecutivo"
+                                <input type="hidden" name="consecutivo"
                                     value="<?php echo $usuarioEditar["consecutivo"]; ?>">
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="nombre"
-                                        class="form-label">
+                                    <label for="nombre" class="form-label">
 
                                         Nombre
 
                                     </label>
 
-                                    <input
-                                        id="nombre"
-                                        name="nombre"
-                                        type="text"
-                                        class="form-control"
-                                        value="<?php echo LimpiarTexto($usuarioEditar["nombre"]); ?>"
-                                        required>
+                                    <input id="nombre" name="nombre" type="text" class="form-control"
+                                        value="<?php echo LimpiarTexto($usuarioEditar["nombre"]); ?>" required>
 
                                 </div>
 
@@ -95,11 +86,8 @@
                                         Correo electrónico
                                     </label>
 
-                                    <input
-                                        type="email"
-                                        class="form-control"
-                                        value="<?php echo LimpiarTexto($usuarioEditar["correoElectronico"]); ?>"
-                                        disabled>
+                                    <input type="email" class="form-control"
+                                        value="<?php echo LimpiarTexto($usuarioEditar["correoElectronico"]); ?>" disabled>
 
                                 </div>
 
@@ -109,39 +97,28 @@
                                         Teléfono
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        value="<?php echo LimpiarTexto($usuarioEditar["telefono"]); ?>"
-                                        disabled>
+                                    <input type="text" class="form-control"
+                                        value="<?php echo LimpiarTexto($usuarioEditar["telefono"]); ?>" disabled>
 
                                 </div>
 
                                 <div class="mb-4">
 
-                                    <label
-                                        for="consecutivoRol"
-                                        class="form-label">
+                                    <label for="consecutivoRol" class="form-label">
 
                                         Rol
 
                                     </label>
 
-                                    <select
-                                        id="consecutivoRol"
-                                        name="consecutivoRol"
-                                        class="form-control"
-                                        required>
+                                    <select id="consecutivoRol" name="consecutivoRol" class="form-control" required>
 
-                                        <?php foreach($roles as $rol): ?>
+                                        <?php foreach ($roles as $rol): ?>
 
-                                            <option
-                                                value="<?php echo $rol["consecutivo"]; ?>"
-                                                <?php
-                                                    echo $usuarioEditar["consecutivoRol"] == $rol["consecutivo"]
-                                                        ? "selected"
-                                                        : "";
-                                                ?>>
+                                            <option value="<?php echo $rol["consecutivo"]; ?>" <?php
+                                               echo $usuarioEditar["consecutivoRol"] == $rol["consecutivo"]
+                                                   ? "selected"
+                                                   : "";
+                                               ?>>
 
                                                 <?php echo LimpiarTexto($rol["descripcion"]); ?>
 
@@ -153,19 +130,14 @@
 
                                 </div>
 
-                                <button
-                                    id="btnActualizarUsuario"
-                                    name="btnActualizarUsuario"
-                                    type="submit"
+                                <button id="btnActualizarUsuario" name="btnActualizarUsuario" type="submit"
                                     class="btn btn-success w-100">
 
                                     Guardar cambios
 
                                 </button>
 
-                                <a
-                                    href="admin-usuarios.php"
-                                    class="btn btn-outline-secondary w-100 mt-2">
+                                <a href="admin-usuarios.php" class="btn btn-outline-secondary w-100 mt-2">
 
                                     Cancelar
 
@@ -180,119 +152,84 @@
                             </h2>
 
                             <form action="" method="post">
+                                <?php echo CampoCSRF(); ?>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="nombre"
-                                        class="form-label">
+                                    <label for="nombre" class="form-label">
 
                                         Nombre
 
                                     </label>
 
-                                    <input
-                                        id="nombre"
-                                        name="nombre"
-                                        type="text"
-                                        class="form-control"
+                                    <input id="nombre" name="nombre" type="text" class="form-control"
                                         placeholder="Nombre completo"
-                                        value="<?php echo LimpiarTexto($_POST["nombre"] ?? ""); ?>"
-                                        required>
+                                        value="<?php echo LimpiarTexto($_POST["nombre"] ?? ""); ?>" required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="correoElectronico"
-                                        class="form-label">
+                                    <label for="correoElectronico" class="form-label">
 
                                         Correo electrónico
 
                                     </label>
 
-                                    <input
-                                        id="correoElectronico"
-                                        name="correoElectronico"
-                                        type="email"
-                                        class="form-control"
+                                    <input id="correoElectronico" name="correoElectronico" type="email" class="form-control"
                                         placeholder="usuario@correo.com"
-                                        value="<?php echo LimpiarTexto($_POST["correoElectronico"] ?? ""); ?>"
-                                        required>
+                                        value="<?php echo LimpiarTexto($_POST["correoElectronico"] ?? ""); ?>" required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="contrasenna"
-                                        class="form-label">
+                                    <label for="contrasenna" class="form-label">
 
                                         Contraseña
 
                                     </label>
 
-                                    <input
-                                        id="contrasenna"
-                                        name="contrasenna"
-                                        type="password"
-                                        class="form-control"
-                                        placeholder="Mínimo 8 caracteres"
-                                        required>
+                                    <input id="contrasenna" name="contrasenna" type="password" class="form-control"
+                                        placeholder="Mínimo 8 caracteres" required>
 
                                 </div>
 
                                 <div class="mb-3">
 
-                                    <label
-                                        for="telefono"
-                                        class="form-label">
+                                    <label for="telefono" class="form-label">
 
                                         Teléfono
 
                                     </label>
 
-                                    <input
-                                        id="telefono"
-                                        name="telefono"
-                                        type="text"
-                                        class="form-control"
+                                    <input id="telefono" name="telefono" type="text" class="form-control"
                                         placeholder="8888-8888"
-                                        value="<?php echo LimpiarTexto($_POST["telefono"] ?? ""); ?>"
-                                        required>
+                                        value="<?php echo LimpiarTexto($_POST["telefono"] ?? ""); ?>" required>
 
                                 </div>
 
                                 <div class="mb-4">
 
-                                    <label
-                                        for="consecutivoRol"
-                                        class="form-label">
+                                    <label for="consecutivoRol" class="form-label">
 
                                         Rol
 
                                     </label>
 
-                                    <select
-                                        id="consecutivoRol"
-                                        name="consecutivoRol"
-                                        class="form-control"
-                                        required>
+                                    <select id="consecutivoRol" name="consecutivoRol" class="form-control" required>
 
                                         <option value="">
                                             Seleccione un rol
                                         </option>
 
-                                        <?php foreach($roles as $rol): ?>
+                                        <?php foreach ($roles as $rol): ?>
 
-                                            <option
-                                                value="<?php echo $rol["consecutivo"]; ?>"
-                                                <?php
-                                                    echo ($_POST["consecutivoRol"] ?? "") == $rol["consecutivo"]
-                                                        ? "selected"
-                                                        : "";
-                                                ?>>
+                                            <option value="<?php echo $rol["consecutivo"]; ?>" <?php
+                                               echo ($_POST["consecutivoRol"] ?? "") == $rol["consecutivo"]
+                                                   ? "selected"
+                                                   : "";
+                                               ?>>
 
                                                 <?php echo LimpiarTexto($rol["descripcion"]); ?>
 
@@ -304,10 +241,7 @@
 
                                 </div>
 
-                                <button
-                                    id="btnRegistrarUsuario"
-                                    name="btnRegistrarUsuario"
-                                    type="submit"
+                                <button id="btnRegistrarUsuario" name="btnRegistrarUsuario" type="submit"
                                     class="btn btn-success w-100">
 
                                     Crear usuario
@@ -349,13 +283,11 @@
 
                                 <tbody>
 
-                                    <?php if(count($usuarios) == 0): ?>
+                                    <?php if (count($usuarios) == 0): ?>
 
                                         <tr>
 
-                                            <td
-                                                colspan="6"
-                                                class="text-center text-muted">
+                                            <td colspan="6" class="text-center text-muted">
 
                                                 No hay usuarios registrados.
 
@@ -365,7 +297,7 @@
 
                                     <?php endif; ?>
 
-                                    <?php foreach($usuarios as $usuario): ?>
+                                    <?php foreach ($usuarios as $usuario): ?>
 
                                         <tr>
 
@@ -395,7 +327,7 @@
 
                                             <td>
 
-                                                <?php if($usuario["estado"] == "Activo"): ?>
+                                                <?php if ($usuario["estado"] == "Activo"): ?>
 
                                                     <span class="badge bg-success">
                                                         Activo
@@ -413,19 +345,13 @@
 
                                             <td class="text-end">
 
-                                                <form
-                                                    action=""
-                                                    method="post"
-                                                    class="d-inline">
+                                                <form action="" method="post" class="d-inline">
+                                                    <?php echo CampoCSRF(); ?>
 
-                                                    <input
-                                                        type="hidden"
-                                                        name="consecutivo"
+                                                    <input type="hidden" name="consecutivo"
                                                         value="<?php echo $usuario["consecutivo"]; ?>">
 
-                                                    <button
-                                                        name="btnEditarUsuario"
-                                                        type="submit"
+                                                    <button name="btnEditarUsuario" type="submit"
                                                         class="btn btn-sm btn-outline-primary">
 
                                                         Editar
@@ -434,26 +360,17 @@
 
                                                 </form>
 
-                                                <?php if($usuario["estado"] == "Activo"): ?>
+                                                <?php if ($usuario["estado"] == "Activo"): ?>
 
-                                                    <form
-                                                        action=""
-                                                        method="post"
-                                                        class="d-inline">
+                                                    <form action="" method="post" class="d-inline">
+                                                        <?php echo CampoCSRF(); ?>
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="consecutivo"
+                                                        <input type="hidden" name="consecutivo"
                                                             value="<?php echo $usuario["consecutivo"]; ?>">
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="estado"
-                                                            value="Inactivo">
+                                                        <input type="hidden" name="estado" value="Inactivo">
 
-                                                        <button
-                                                            name="btnCambiarEstadoUsuario"
-                                                            type="submit"
+                                                        <button name="btnCambiarEstadoUsuario" type="submit"
                                                             class="btn btn-sm btn-outline-danger">
 
                                                             Desactivar
@@ -464,24 +381,15 @@
 
                                                 <?php else: ?>
 
-                                                    <form
-                                                        action=""
-                                                        method="post"
-                                                        class="d-inline">
+                                                    <form action="" method="post" class="d-inline">
+                                                        <?php echo CampoCSRF(); ?>
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="consecutivo"
+                                                        <input type="hidden" name="consecutivo"
                                                             value="<?php echo $usuario["consecutivo"]; ?>">
 
-                                                        <input
-                                                            type="hidden"
-                                                            name="estado"
-                                                            value="Activo">
+                                                        <input type="hidden" name="estado" value="Activo">
 
-                                                        <button
-                                                            name="btnCambiarEstadoUsuario"
-                                                            type="submit"
+                                                        <button name="btnCambiarEstadoUsuario" type="submit"
                                                             class="btn btn-sm btn-outline-success">
 
                                                             Activar
